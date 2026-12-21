@@ -73,6 +73,22 @@ public/
 `pnpm build:lib` 产出 ESM `lib/`（`preserveModules` 保留模块结构，`vue` 为 external），支持子路径按需引入：
 
 ```js
+// 纯路径规划请求（不依赖地图 UI / store）：需先加载 SDK
+import { loadHWMapSdk } from 'petal-map-navi/services'
+import { planRoute } from 'petal-map-navi/directions'
+await loadHWMapSdk() // 读取 public/key.js 注入的 key
+const result = await planRoute({
+  origin: { lat: 31.82, lng: 117.22 },
+  destination: { lat: 31.86, lng: 117.28 },
+  mode: 'driving', // driving | walking | bicycling
+  alternatives: true // 驾车多方案
+})
+// result 为 SDK 原始 DirectionsResult（routes[].paths[].steps[]…），自行渲染或处理
+
+// './planning' 与 './directions' 区别：
+//   './directions' = 纯请求封装（planRoute），无 store/地图编排，返回 SDK 原始结果
+//   './planning'   = 带 store/地图编排（plan/selectRoute/setDestination/swap…），驱动 demo 状态与覆盖物
+
 // 只要地图初始化 / 导航 / 定位 / 搜索逻辑（不引组件）
 import { initMap } from 'petal-map-navi/map'
 import { startNavi, stopNavi } from 'petal-map-navi/navigation'
@@ -92,6 +108,50 @@ import * as petal from 'petal-map-navi'
 ```
 
 core 为纯逻辑（store 用 Vue reactivity，但不依赖渲染）；ui 组件只读 store + 调薄 action，props/emits 清晰、不全局注册；app 为 demo。`sideEffects` 仅声明 CSS。
+
+### 子路径一览与依赖
+
+| 子路径 | 内容 | 依赖 |
+|---|---|---|
+| `.` | core + ui 全量 | vue |
+| `./core` | actions + store + config + utils 桶 | vue(reactivity) |
+| `./map` | 地图初始化/重建/手势/朝向/底图切换 | store、hwmap(SDK+key) |
+| `./navigation` | 导航状态机（开始/退出/跟随/偏移重算/到达/模拟） | store、location、planning、speech、wakelock |
+| `./location` | 定位 watch/刷新/门限/卡尔曼/吸附/航向 | store、geolocation、signal |
+| `./search` | 搜索编排（openSearch/doSearch/pick/setCurrentAs） | store、search-service(SDK) |
+| `./planning` | 规划编排（plan/selectRoute/setDestination/swap） | store、directions(SDK)、overlays |
+| `./signal` / `./settings` / `./parking` | 信号弱判定 / 设置开关 / 停车场推荐 | store |
+| `./directions` | **纯路径规划请求** planRoute | 需先 loadHWMapSdk |
+| `./search-service` | 纯地点搜索/地理编码请求 | 需先 loadHWMapSdk |
+| `./hwmap` | SDK 加载 loadHWMapSdk / createMap | key 注入(window.__HW_MAP_KEY__) |
+| `./geolocation` | H5 定位纯封装 | 无 |
+| `./speech` | Web Speech 播报纯封装 | 无 |
+| `./wakelock` | 屏幕常亮封装 | store |
+| `./overlays` | 地图覆盖物（标记/路线/已走灰段） | hwmap(SDK) + 传入 map 实例 |
+| `./services` | 以上 services 桶 | 视各模块 |
+| `./utils` | 纯函数 geo/route/format/kalman | 无 |
+| `./composables` | usePetalMap/useMap/useLocation/useNavigation/useSearch/usePlanning | core |
+| `./components` | 组件桶 + composables + 样式 | vue、core |
+| `./components/<Name>` | 单个组件（MapCanvas/PlanPanel/RouteSheet/NaviHud/ArriveCard/ToastHost/ManeuverIcon/UiIcon） | vue、core；样式另引 `./styles.css` |
+| `./styles.css` | 样式 | 无 |
+
+### 各功能单独引入示例
+
+```js
+// 定位（纯 H5，无 SDK）
+import { getCurrentPosition, startWatch, stopWatch } from 'petal-map-navi/geolocation'
+// 语音播报
+import { speak, setVoiceEnabled } from 'petal-map-navi/speech'
+// 屏幕常亮
+import { setWakeWant, releaseWake } from 'petal-map-navi/wakelock'
+// 地图覆盖物（需先有 map 实例）
+import { Overlays } from 'petal-map-navi/overlays'
+// 纯地点搜索
+import { search, searchParking } from 'petal-map-navi/search-service'
+// 单组件 + 样式
+import NaviHud from 'petal-map-navi/components/NaviHud'
+import 'petal-map-navi/styles.css'
+```
 
 ## 已知限制
 
