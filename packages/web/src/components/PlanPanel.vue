@@ -51,13 +51,13 @@ const canPlan = computed(
           <span class="pulse-dot"></span>
           {{ store.watching ? '定位中' : '未定位' }}
         </span>
-        <button class="icon-btn" title="刷新定位" :disabled="store.locating" @click="ctrl.refreshLocation()">
+        <button class="icon-btn" title="刷新定位" aria-label="刷新定位" :disabled="store.locating" @click="ctrl.refreshLocation()">
           <UiIcon name="refresh" />
         </button>
-        <button class="icon-btn" :class="{ on: showSettings }" title="设置 / 手动 / 说明" @click="showSettings = !showSettings">
+        <button class="icon-btn" :class="{ on: showSettings }" title="设置 / 手动 / 说明" aria-label="设置 / 手动 / 说明" @click="showSettings = !showSettings">
           <UiIcon name="settings" />
         </button>
-        <button class="icon-btn" title="收起" @click="collapsed = true">
+        <button class="icon-btn" title="收起" aria-label="收起" @click="collapsed = true">
           <UiIcon name="collapse" />
         </button>
       </div>
@@ -66,10 +66,10 @@ const canPlan = computed(
         <div class="endpoint-row">
           <span class="dot origin-dot"></span>
           <button class="endpoint-input" @click="ctrl.openSearch('origin')">{{ originLabel }}</button>
-          <button class="icon-btn" title="起点设为当前位置" @click="ctrl.setCurrentAs('origin')">
+          <button class="icon-btn" title="起点设为当前位置" aria-label="起点设为当前位置" @click="ctrl.setCurrentAs('origin')">
             <UiIcon name="locate" />
           </button>
-          <button v-if="store.manualOrigin" class="icon-btn" title="恢复当前位置" @click="ctrl.clearOrigin()">
+          <button v-if="store.manualOrigin" class="icon-btn" title="恢复当前位置" aria-label="恢复当前位置" @click="ctrl.clearOrigin()">
             <UiIcon name="close" />
           </button>
         </div>
@@ -82,10 +82,10 @@ const canPlan = computed(
           >
             {{ destLabel || '搜索终点 / 点击地图' }}
           </button>
-          <button class="icon-btn" title="终点设为当前位置" @click="ctrl.setCurrentAs('dest')">
+          <button class="icon-btn" title="终点设为当前位置" aria-label="终点设为当前位置" @click="ctrl.setCurrentAs('dest')">
             <UiIcon name="locate" />
           </button>
-          <button v-if="store.destination" class="icon-btn" title="清空终点" @click="ctrl.clearDestination()">
+          <button v-if="store.destination" class="icon-btn" title="清空终点" aria-label="清空终点" @click="ctrl.clearDestination()">
             <UiIcon name="close" />
           </button>
         </div>

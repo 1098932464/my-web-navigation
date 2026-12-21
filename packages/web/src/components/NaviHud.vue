@@ -52,11 +52,11 @@ const gpsSim = computed(() => !!(store.location && store.location.simulated))
         <span v-if="store.signal.reason" class="signal-reason">{{ store.signal.reason }}</span>
       </div>
 
-      <div v-if="store.navi.speeding" class="speed-banner">
+      <div v-if="store.navi.speeding" class="speed-banner" role="alert">
         <UiIcon name="warn" class="banner-icon" />
         <span>超速 {{ kmh }} km/h（限速 {{ store.settings.speedLimit }}）</span>
       </div>
-      <div v-else-if="approachText" class="approach-banner">
+      <div v-else-if="approachText" class="approach-banner" role="status">
         <UiIcon name="locate" class="banner-icon" />
         <span>{{ approachText }}</span>
       </div>
@@ -71,13 +71,13 @@ const gpsSim = computed(() => !!(store.location && store.location.simulated))
         <span class="parking-entry-sub">距终点 {{ fmtDistance(store.navi.remainingDistance) }}</span>
       </button>
 
-      <div v-if="store.navi.offRoute" class="offroute-banner">
+      <div v-if="store.navi.offRoute" class="offroute-banner" role="alert">
         <UiIcon name="warn" class="banner-icon" />
         <span>已偏离路线 {{ fmtDistance(store.navi.offRouteDistance) }}</span>
         <span v-if="store.navi.rerouting" class="rerouting">正在重新规划…</span>
         <button v-else class="retry-btn" @click="ctrl.reroute(true)">重新规划</button>
       </div>
-      <div v-else-if="store.navi.rerouteError" class="offroute-banner warn">
+      <div v-else-if="store.navi.rerouteError" class="offroute-banner warn" role="alert">
         <UiIcon name="warn" class="banner-icon" />
         <span>重新规划失败</span>
         <button class="retry-btn" @click="ctrl.reroute(true)">重试</button>

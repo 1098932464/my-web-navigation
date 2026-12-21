@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>petal-map-web · IIFE 开箱即用示例</title>
+    <style>html,body,#app{height:100%;margin:0}</style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <!-- 先 pnpm build:iife 产出单文件 -->
+    <script src="../packages/web/dist-iife/petal-nav.iife.js"></script>
+    <script>
+      // 填入你的华为地图 key（勿提交真实 key）
+      PetalNav.mount('#app', {
+        key: 'YOUR_HUAWEI_MAP_KEY_HERE',
+        center: { lat: 31.8206, lng: 117.2272 },
+        zoom: 13,
+        theme: 'auto'
+      })
+    </script>
+  </body>
+</html>

@@ -1426,3 +1426,14 @@ input {
   z-index: 30;
   line-height: 1.5;
 }
+
+/* ---- 全功能组件容器 / 主题 / 暗色 / 焦点 ---- */
+.petal-nav { position: relative; height: 100%; width: 100%; }
+[data-theme='dark'] {
+  --primary: #5b8cff; --primary-dark: #8fb9ff; --card-bg: rgba(28,32,38,0.96);
+  --text: #e5e7eb; --text-sub: #9ca3af; --shadow: 0 6px 24px rgba(0,0,0,0.5);
+}
+[data-theme='dark'] .endpoint-box, [data-theme='dark'] .advanced-box, [data-theme='dark'] .route-card { background: #262b33; }
+[data-theme='dark'] .mode-tab, [data-theme='dark'] .ctrl-btn, [data-theme='dark'] .mini-btn, [data-theme='dark'] .icon-btn { background: #262b33; color: var(--text-sub); }
+[data-theme='dark'] .endpoint-input, [data-theme='dark'] .search-input, [data-theme='dark'] .manual-grid input { background: #1c2026; color: var(--text); border-color: #3a4048; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

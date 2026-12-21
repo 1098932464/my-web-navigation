@@ -23,9 +23,6 @@ importers:
       petal-map-service:
         specifier: workspace:*
         version: link:../service
-      vue:
-        specifier: ^3.5.13
-        version: 3.5.47
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^6.0.0
@@ -33,6 +30,9 @@ importers:
       vite:
         specifier: ^7.0.0
         version: 7.3.8
+      vue:
+        specifier: ^3.5.13
+        version: 3.5.47
 
 packages:
 

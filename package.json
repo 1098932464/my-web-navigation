@@ -10,6 +10,7 @@
     "build:service": "pnpm --filter petal-map-service build",
     "build:web": "pnpm --filter petal-map-web build",
     "build:web:lib": "pnpm --filter petal-map-web build:lib",
+    "build:iife": "pnpm --filter petal-map-web build:iife",
     "build": "pnpm build:service && pnpm build:web",
     "preview": "pnpm --filter petal-map-web preview",
     "e2e": "node scripts/e2e.mjs",

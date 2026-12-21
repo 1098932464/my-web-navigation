@@ -8,5 +8,5 @@ onBeforeUnmount(() => ctrl.dispose())
 </script>
 
 <template>
-  <div ref="el" class="map-canvas"></div>
+  <div ref="el" class="map-canvas" role="application" aria-label="地图"></div>
 </template>
