@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#3d7eff" />
+    <meta name="description" content="花瓣地图移动端导航：H5 定位 + 华为路径规划 + 路线偏移提醒" />
+    <link rel="preconnect" href="https://mapapi.cloud.huawei.com" crossorigin />
+    <link rel="dns-prefetch" href="https://mapapi.cloud.huawei.com" />
+    <title>花瓣地图导航</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>本应用需要启用 JavaScript。</noscript>
+    <link rel="icon" type="image/svg+xml" href="./icons/location.svg" />
+    <script>
+      // 本地 key 注入（public/key.js 已 gitignore）：经典脚本真正执行；
+      // 缺失/404 时 onerror 静默 resolve，config 降级占位符，不抛 JS 错误
+      window.__HW_KEY_READY__ = new Promise(function (resolve) {
+        var s = document.createElement('script')
+        s.src = './key.js'
+        s.onload = function () { resolve() }
+        s.onerror = function () { resolve() }
+        document.head.appendChild(s)
+      })
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

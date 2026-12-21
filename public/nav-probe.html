@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>nav-probe</title>
+<style>html,body{margin:0;height:100%}#map{position:absolute;inset:0}#out{position:absolute;left:0;bottom:0;z-index:99;background:#fff;font:10px monospace;max-height:30%;overflow:auto;white-space:pre-wrap}</style>
+</head>
+<body>
+<div id="map"></div>
+<pre id="out">loading…</pre>
+<script type="module">
+import { buildRoute } from '/src/utils/route.js'
+import { nearestOnRoute, pointAtProgress, tangentSmooth, lerpAngle } from '/src/utils/geo.js'
+const q = new URLSearchParams(location.search)
+const OFF = parseFloat(q.get('off') || '-40')
+const out = document.getElementById('out')
+let raw = null
+try { raw = await (await fetch('/real-route.json')).json() } catch (e) { raw = null }
+if (!raw) out.textContent = 'real-route.json 缺失（本地调试资产，已 gitignore）；放置后刷新'
+if (raw) {
+const r = buildRoute(raw.routes[0], 0)
+const turnStep = r.steps.find((s) => s.action === 'TURN_RIGHT') || r.steps[1]
+const vertex = r.cum[turnStep.endIndex]
+const S = Math.max(0, Math.min(r.totalDistance, vertex + OFF))
+// 模拟从 0 行进到 S（含噪声），复现段滞回 + 顶点插值 + 地图航向平滑
+let seg = null, mapHeading = 0, lastTs = 0, sp = 0
+for (let s = 0; s <= S; s += 20) {
+  const tp = pointAtProgress(r.points, r.cum, s)
+  const noisy = { lat: tp.lat + (Math.random() - 0.5) * 0.00012, lng: tp.lng + (Math.random() - 0.5) * 0.00012 }
+  const near = nearestOnRoute(noisy, r.points, r.cum, seg)
+  if (seg == null) seg = near.index
+  else if (near.index > seg) { while (seg < r.points.length - 2 && near.progress >= r.cum[seg + 1] - 0.5) seg++ }
+  sp = Math.min(near.progress, r.cum[seg + 1])
+  const target = tangentSmooth(r.points, r.cum, sp)
+  const dt = 0.2
+  const dh = ((target - mapHeading + 540) % 360) - 180
+  const alpha = Math.min(1, Math.max(0.3, 1 - Math.exp(-dt / (Math.abs(dh) > 30 ? 0.06 : 0.12))))
+  mapHeading = lerpAngle(mapHeading, target, alpha)
+}
+const car = pointAtProgress(r.points, r.cum, sp)
+window.__navCb = function () {
+  const sdk = window.HWMapJsSDK
+  const map = new sdk.HWMap(document.getElementById('map'), { center: car, zoom: 16, sourceType: 'vector', language: 'zh', zoomControl: false, rotateControl: false })
+  new sdk.HWPolyline({ map, path: r.points, strokeColor: '#3d7eff', strokeWeight: 8, zIndex: 20 })
+  new sdk.HWPolyline({ map, path: r.points.slice(0, Math.max(2, Math.floor(sp / r.totalDistance * r.points.length))), strokeColor: '#9aa0a6', strokeWeight: 8, zIndex: 22 })
+  new sdk.HWMarker({ map, position: car, zIndex: 120, icon: { url: './icons/car.svg', anchor: [0.5, 0.5], rotation: 0 } })
+  let n = 0
+  const iv = setInterval(() => { map.setHeading(mapHeading); if (++n > 25) clearInterval(iv) }, 120)
+  setTimeout(() => {
+    out.textContent = JSON.stringify({ off: OFF, vertex: Math.round(vertex), sp: Math.round(sp), seg, mapHeading: +mapHeading.toFixed(1), tangent: +tangentSmooth(r.points, r.cum, sp).toFixed(1), heading: map.getHeading() })
+    document.title = 'nav-probe-done'
+  }, 3000)
+}
+try { const kr = await fetch('./key.js'); if (kr.ok) { const ks = document.createElement('script'); ks.textContent = await kr.text(); document.head.appendChild(ks) } } catch (e) {}
+const KEY = window.__HW_MAP_KEY__ || 'YOUR_HUAWEI_MAP_KEY_HERE'
+const s = document.createElement('script')
+s.src = 'https://mapapi.cloud.huawei.com/mapjs/v1/api/js?callback=__navCb&key=' + encodeURIComponent(KEY)
+document.head.appendChild(s)
+}
+</script>
+</body>
+</html>

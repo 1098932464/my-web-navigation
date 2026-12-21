@@ -1,0 +1,78 @@
+# petal-map-navi · 花瓣地图移动端导航
+
+基于 **Vue 3 + Vite** 的移动端网页导航应用：华为花瓣地图（Petal Maps）JavaScript API 做底图与路径规划，**H5 Geolocation API** 获取/持续跟踪位置。支持多路线选择、车头朝上导航、路线偏移提醒与自动重算、卫星信号弱提醒、超速/接近/到达提醒、附近停车场推荐、已走过路段灰显、地址搜索选点等。
+
+## 功能
+
+- **定位**：H5 `getCurrentPosition` + `watchPosition`（高精度、权限/超时/信号弱中文提示）。
+- **规划**：驾车/步行/骑行，驾车多方案；起终点双输入位 + 地址搜索（HWSiteService）+ 地图点选 + 交换 + 一键当前位置。
+- **导航**：车头朝上（地图随路线切线旋转、车标朝上）/ 朝北总览；转向引导、剩余/ETA、车速环；偏移提醒 + 自动重算；接近/到达提醒；超速提醒；已走过灰段。
+- **航向**：唯一来源 = 吸附进度处路线切线（顶点插值过弯平滑 + 段滞回防提前跳段），无多源融合、无陀螺依赖。
+- **其它**：屏幕常亮（Wake Lock）、提醒震动、GCJ-02 自动纠偏、矢量/栅格底图切换、卡尔曼位置平滑。
+
+## 技术栈
+
+Vue 3（`<script setup>`）· Vite 7 · 华为花瓣地图 JS SDK（HWMap / HWDirectionsService / HWSiteService / HWNaviLine / HWPolyline / HWMarker）· H5 Geolocation / Wake Lock / Web Speech。
+
+## 快速开始
+
+```bash
+pnpm install        # 或 npm install
+cp public/key.example.js public/key.js   # 填入你的华为地图 JS API key（key.js 已 gitignore）
+pnpm dev            # http://localhost:5173
+pnpm build          # 生产构建到 dist/
+pnpm preview        # 预览生产构建
+```
+
+### 配置 key（必需）
+
+key **不入库**。复制 `public/key.example.js` 为 `public/key.js`（已 gitignore），填入你在 [华为 AGC](https://developer.huawei.com/consumer/cn/) 申请的地图 JS API key：
+
+```js
+window.__HW_MAP_KEY__ = '你的key'
+```
+
+缺失 `key.js` 时应用降级为占位符、不报错（地图不可用）。`index.html` 通过 fetch 静默注入 `key.js`。
+
+### 定位需安全上下文
+
+H5 定位仅在 **HTTPS 或 localhost** 可用。手机局域网调试请改用 HTTPS（内网穿透/反向代理），否则浏览器禁止定位（页面会提示）。
+
+## 脚本
+
+| 命令 | 说明 |
+|---|---|
+| `pnpm dev` | 开发服务器（host 开放，含 Windows 友好 watch） |
+| `pnpm build` | 生产构建（vue 独立分包 + 面板异步加载） |
+| `pnpm preview` | 预览生产构建（静态资源长缓存头） |
+
+## 目录结构
+
+```
+src/
+  config.js            # 常量/阈值（key 仅占位符，真实 key 走 public/key.js）
+  store/index.js       # reactive 全局状态 + toast
+  controller.js        # 薄 facade：聚合 domain 导出供组件调用
+  domain/              # 领域编排：context/coord/map/location/navigation/planning/search/parking/signal/settings
+  services/            # SDK/外部 API 封装：hwmap/geolocation/directions/search/speech/wakelock/overlays
+  utils/               # 纯函数：geo/route/format/kalman
+  components/          # 纯展示组件（只读 store + 调薄 action）
+public/
+  key.example.js       # key 示例（可提交）
+  key.js               # 本地真实 key（gitignore）
+  icons/               # 车标/起终点/定位点 SVG
+  sdk-probe.html       # 开发探针：SDK 旋转/手势约定验证
+  nav-probe.html       # 开发探针：真实路线转弯逐帧验证（需本地 real-route.json）
+```
+
+## 已知限制
+
+- 航向/绑路为**本地地图匹配**（吸附到规划路线切线）；华为 `snapToRoads` 仅 HarmonyOS ArkTS 端提供，Web 无浏览器可用接口。
+- 部分浏览器（如某些 iOS Safari 矢量底图）`setHeading` 不生效：运行时检测后**诚实降级朝北 + 车标指行进**并提示。
+- 真实逐路限速数据 JS SDK 未必提供，超速按可设阈值判定。
+- 陀螺仪辅助已移除（航向单一来源更稳定）；无 IMU 依赖。
+- 探针页 `nav-probe.html` 依赖本地 `real-route.json`（gitignore），缺失时提示而非报错。
+
+## 许可证
+
+[MIT](./LICENSE)

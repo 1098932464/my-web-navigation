@@ -1,0 +1,19 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+# 私密 / 本地资产（勿提交）
+public/key.js
+1.html
+.docs/
+public/real-route.json
+*.local.js
+.tmp-*
+.probe-*
+.v-*.png
+.turn*.png
+.single-*.png
+.base-*.png
+.gyro-*.png
+.fb.png
