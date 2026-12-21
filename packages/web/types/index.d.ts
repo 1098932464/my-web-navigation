@@ -10,6 +10,7 @@ export interface PetalNavigationProps {
   destination?: LatLng | null
   origin?: LatLng | null
   theme?: 'light' | 'dark' | 'auto'
+  locale?: string
   offRouteThreshold?: number
   speedLimit?: number
 }
@@ -33,7 +34,12 @@ export const ToastHost: Component
 export const ManeuverIcon: Component
 export const UiIcon: Component
 export const store: Record<string, any>
-export function install(app: App, options?: { key?: string; registerAll?: boolean }): void
+export function install(app: App, options?: { key?: string; registerAll?: boolean; locale?: string }): void
+export function tt(key: string, params?: Record<string, unknown>): string
+export function setLocale(locale: string): boolean
+export function getLocale(): string
+export function addLocale(locale: string, pack: Record<string, string>): void
+export function locales(): string[]
 export function mount(el: string | Element, options?: PetalNavigationProps & { key?: string }): App
 declare const plugin: { install: typeof install }
 export default plugin

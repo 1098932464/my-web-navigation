@@ -1,7 +1,8 @@
 <script setup>
+import { tt } from '../i18n.js'
 import { computed } from 'vue'
 import { store } from '../store'
-import * as ctrl from 'petal-map-service'
+import ctrl from '../service.js'
 
 const route = computed(() => store.routes[store.selectedRoute])
 </script>
@@ -9,8 +10,8 @@ const route = computed(() => store.routes[store.selectedRoute])
 <template>
   <div class="arrive-card" @pointerdown.stop @touchstart.stop>
     <div class="arrive-emoji">🎉</div>
-    <div class="arrive-title">已到达目的地</div>
-    <div v-if="route" class="arrive-sub">全程 {{ route.distanceText }} · 预计用时 {{ route.durationText }}</div>
-    <button class="primary-btn" @click="ctrl.finishArrival()">完成</button>
+    <div class="arrive-title">{{ tt('arrive.title') }}</div>
+    <div v-if="route" class="arrive-sub">{{ tt('arrive.sub', { dist: route.distanceText, dur: route.durationText }) }}</div>
+    <button class="primary-btn" @click="ctrl.finishArrival()">{{ tt('common.done') }}</button>
   </div>
 </template>

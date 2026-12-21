@@ -1,8 +1,10 @@
 <script setup>
+import { tt } from '../i18n.js'
 // 全功能开箱即用组件：内置地图+规划+导航+HUD+提示，传 key 即可跑
 import { onMounted, watch, computed } from 'vue'
 import { store } from '../store.js'
-import * as svc from 'petal-map-service'
+import svc from '../service.js'
+import { setLocale, t } from 'petal-map-service'
 import MapCanvas from './MapCanvas.vue'
 import PlanPanel from './PlanPanel.vue'
 import RouteSheet from './RouteSheet.vue'
@@ -19,6 +21,7 @@ const props = defineProps({
   destination: { type: Object, default: null },
   origin: { type: Object, default: null },
   theme: { type: String, default: 'auto', validator: (v) => ['light', 'dark', 'auto'].includes(v) },
+  locale: { type: String, default: '' },
   offRouteThreshold: { type: Number, default: 50 },
   speedLimit: { type: Number, default: 120 }
 })
@@ -31,11 +34,12 @@ const themeAttr = computed(() => {
 
 onMounted(() => {
   if (props.apiKey && typeof window !== 'undefined') window.__HW_MAP_KEY__ = props.apiKey
+  if (props.locale) setLocale(props.locale)
   store.settings.offRouteThreshold = props.offRouteThreshold
   store.settings.speedLimit = props.speedLimit
   if (props.mode) store.mode = props.mode
-  if (props.origin) svc.setManualOrigin(props.origin, '自定义起点')
-  if (props.destination) svc.setDestination(props.destination, '自定义终点')
+  if (props.origin) svc.setManualOrigin(props.origin, t('plan.customOrigin'))
+  if (props.destination) svc.setDestination(props.destination, t('plan.customDest'))
   watch(
     () => store.mapReady,
     (r) => {
@@ -47,8 +51,9 @@ onMounted(() => {
     { immediate: true }
   )
 })
-watch(() => props.destination, (d) => { if (d) { svc.setDestination(d, '自定义终点'); emit('update:destination', d) } })
+watch(() => props.destination, (d) => { if (d) { svc.setDestination(d, t('plan.customDest')); emit('update:destination', d) } })
 watch(() => props.mode, (m) => { svc.setMode(m); emit('update:mode', m) })
+watch(() => props.locale, (l) => { if (l) setLocale(l) })
 watch(() => store.routes, (r) => { if (r.length) emit('route-planned', r) })
 watch(() => store.phase, (p, old) => {
   if (p === 'navigating') emit('nav-start')
@@ -64,12 +69,12 @@ watch(() => store.sdkState, (s) => { if (s === 'error') emit('error', store.sdkE
     <MapCanvas />
     <div v-if="store.sdkState === 'loading'" class="mask" role="status" aria-live="polite">
       <div class="spinner"></div>
-      <p>地图加载中…</p>
+      <p>{{ tt('map.loading') }}</p>
     </div>
     <div v-else-if="store.sdkState === 'error'" class="mask" role="alert">
-      <p class="mask-error">地图加载失败</p>
+      <p class="mask-error">{{ tt('map.loadFail') }}</p>
       <p class="mask-detail">{{ store.sdkError }}</p>
-      <button class="primary-btn mask-btn" @click="svc.retryInit()">重试</button>
+      <button class="primary-btn mask-btn" @click="svc.retryInit()">{{ tt('common.retry') }}</button>
     </div>
     <template v-if="store.mapReady">
       <PlanPanel v-if="store.phase === 'plan'" />

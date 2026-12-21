@@ -1,8 +1,9 @@
 // web 层直接用 Vue 响应式管理全部状态；注入给 service（service 纯逻辑 mutate 该对象）
 import { reactive } from 'vue'
-import { bindState } from 'petal-map-service'
 
 export const store = reactive({
+  locale: 'zh-CN',
+  offline: false,
   sdkState: 'loading',
   sdkError: '',
   mapReady: false,
@@ -65,5 +66,3 @@ export const store = reactive({
   search: { open: false, target: 'dest', query: '', results: [], searching: false, error: '' },
   toasts: []
 })
-
-bindState(store)

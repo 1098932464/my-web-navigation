@@ -1,137 +1,136 @@
+import { t } from '../i18n.js'
 // 定位：刷新 / 持续 watch、定位点门限剔除、卡尔曼位置平滑、导航吸附。
 // 航向唯一来源 = 当前吸附进度处路线切线（tangentSmooth 含顶点插值过弯平滑），
 // 配合段滞回（进度不提前跳段）；不做 GPS/点间/陀螺等多源融合。
-import { store, toast } from '../store'
 import * as geoSvc from '../services/geolocation'
 import * as geo from '../utils/geo'
 import { SNAP, POSITION } from '../config'
-import { ctx } from './context'
 import { displayCoord, carScreenRot } from './coord'
 import { evaluateSignal, startSignalTimer, clearSignalTimer, resetSignal } from './signal'
 import { updateNavigation } from './navigation'
 
-export async function refreshLocation(center = true) {
-  if (!store.geoSupported) {
-    store.locationError = '当前浏览器不支持 H5 地理定位'
+export async function refreshLocation(svc, center = true) {
+  if (!svc.state.geoSupported) {
+    svc.state.locationError = 'loc.unsupported'
     return
   }
-  store.locating = true
-  store.locationError = ''
+  svc.state.locating = true
+  svc.state.locationError = ''
   try {
     const fix = await geoSvc.getCurrentPosition()
-    applyFix(fix)
-    if (center && ctx.map) {
-      ctx.map.setCenter(displayCoord(fix))
-      ctx.map.setZoom(15)
-      ctx.centeredOnLocation = true
+    applyFix(svc, fix)
+    if (center && svc.ctx.map) {
+      svc.ctx.map.setCenter(displayCoord(svc, fix))
+      svc.ctx.map.setZoom(15)
+      svc.ctx.centeredOnLocation = true
     }
-    toast('定位成功', 'success')
+    svc.emit('notify', { key: 'loc.success', type: 'success' })
   } catch (e) {
-    store.locationError = e.message
-    toast(e.message, 'error', 4000)
+    svc.state.locationError = e.messageKey || e.message
+    svc.emit('notify', { key: e.messageKey, params: e.params, type: 'error', duration: 4000 })
   } finally {
-    store.locating = false
+    svc.state.locating = false
   }
 }
 
-export function startWatch() {
-  if (ctx.watchId != null || !store.geoSupported) return
-  ctx.watchId = geoSvc.startWatch(
-    (fix) => applyFix(fix),
-    (msg, code) => {
-      store.locationError = msg
-      store.signal.error = msg
-      store.signal.errorCode = code || 0
-      evaluateSignal()
+export function startWatch(svc, ) {
+  if (svc.ctx.watchId != null || !svc.state.geoSupported) return
+  svc.ctx.watchId = geoSvc.startWatch(
+    (fix) => applyFix(svc, fix),
+    (err, code) => {
+      svc.state.locationError = err.messageKey || err.message
+      svc.state.signal.error = err.messageKey || err.message
+      svc.state.signal.errorCode = code || 0
+      evaluateSignal(svc, )
     }
   )
-  store.watching = ctx.watchId != null
-  if (store.watching) {
-    ctx.lastRealFixAt = Date.now()
-    startSignalTimer()
-    ctx.kalman.reset()
-    ctx.prevRaw = null
+  svc.state.watching = svc.ctx.watchId != null
+  if (svc.state.watching) {
+    svc.ctx.lastRealFixAt = Date.now()
+    startSignalTimer(svc, )
+    svc.ctx.kalman.reset()
+    svc.ctx.prevRaw = null
   }
 }
 
-export function stopWatch() {
-  geoSvc.stopWatch(ctx.watchId)
-  ctx.watchId = null
-  store.watching = false
-  clearSignalTimer()
-  resetSignal()
+export function stopWatch(svc, ) {
+  geoSvc.stopWatch(svc.ctx.watchId)
+  svc.ctx.watchId = null
+  svc.state.watching = false
+  clearSignalTimer(svc, )
+  resetSignal(svc, )
 }
 
-export function applyFix(fix) {
-  ctx.lastFix = fix
-  store.location = fix
-  store.locationError = ''
+export function applyFix(svc, fix) {
+  svc.ctx.lastFix = fix
+  svc.state.location = fix
+  svc.state.locationError = ''
   if (!fix.simulated) {
-    ctx.lastRealFixAt = Date.now()
-    store.signal.accuracy = fix.accuracy
-    store.signal.error = ''
-    store.signal.errorCode = 0
-    evaluateSignal()
-    if (acceptFix(fix)) {
-      const sm = store.settings.filterOn
-        ? ctx.kalman.filter(fix.lat, fix.lng, fix.accuracy, fix.timestamp)
+    svc.ctx.lastRealFixAt = Date.now()
+    svc.state.signal.accuracy = fix.accuracy
+    svc.state.signal.error = ''
+    svc.state.signal.errorCode = 0
+    evaluateSignal(svc, )
+    if (acceptFix(svc, fix)) {
+      const sm = svc.state.settings.filterOn
+        ? svc.ctx.kalman.filter(fix.lat, fix.lng, fix.accuracy, fix.timestamp)
         : { lat: fix.lat, lng: fix.lng }
-      const p = displayCoord(sm)
-      const info = snapInfo(p)
+      const p = displayCoord(svc, sm)
+      const info = snapInfo(svc, p)
       const heading = info.heading != null ? info.heading : 0
-      store.navi.heading = heading
+      svc.state.navi.heading = heading
       // icon.rotation 屏幕相对：车头朝上取 0（地图已转 heading），朝北取 heading
-      if (ctx.overlays) ctx.overlays.setLocation(info.point, store.phase === 'navigating', carScreenRot(heading))
-      if (store.phase === 'navigating') {
-        updateNavigation(p, fix, info.point)
-      } else if (!ctx.centeredOnLocation && ctx.map && store.phase === 'plan') {
-        ctx.map.setCenter(info.point)
-        ctx.map.setZoom(15)
-        ctx.centeredOnLocation = true
+      if (svc.ctx.overlays) svc.ctx.overlays.setLocation(info.point, svc.state.phase === 'navigating', carScreenRot(svc, heading))
+      if (svc.state.phase === 'navigating') {
+        updateNavigation(svc, p, fix, info.point)
+      } else if (!svc.ctx.centeredOnLocation && svc.ctx.map && svc.state.phase === 'plan') {
+        svc.ctx.map.setCenter(info.point)
+        svc.ctx.map.setZoom(15)
+        svc.ctx.centeredOnLocation = true
       }
     }
     return
   }
   // 模拟定位：直接使用（已在路线上）
   const p = { lat: fix.lat, lng: fix.lng }
-  const info = snapInfo(p)
+  const info = snapInfo(svc, p)
   const heading = info.heading != null ? info.heading : 0
-  store.navi.heading = heading
-  if (ctx.overlays) ctx.overlays.setLocation(p, store.phase === 'navigating', carScreenRot(heading))
-  if (store.phase === 'navigating') {
-    updateNavigation(p, fix, p)
-  } else if (!ctx.centeredOnLocation && ctx.map && store.phase === 'plan') {
-    ctx.map.setCenter(p)
-    ctx.map.setZoom(15)
-    ctx.centeredOnLocation = true
+  svc.state.navi.heading = heading
+  if (svc.ctx.overlays) svc.ctx.overlays.setLocation(p, svc.state.phase === 'navigating', carScreenRot(svc, heading))
+  if (svc.state.phase === 'navigating') {
+    updateNavigation(svc, p, fix, p)
+  } else if (!svc.ctx.centeredOnLocation && svc.ctx.map && svc.state.phase === 'plan') {
+    svc.ctx.map.setCenter(p)
+    svc.ctx.map.setZoom(15)
+    svc.ctx.centeredOnLocation = true
   }
 }
 
 // 精度门限 + 隐含速度剔除（位置质量，非航向）
-function acceptFix(fix) {
+function acceptFix(svc, fix) {
   if (fix.accuracy != null && fix.accuracy > POSITION.maxAccuracy) return false
-  if (ctx.prevRaw) {
-    const dt = (fix.timestamp - ctx.prevRaw.timestamp) / 1000
-    const d = geo.haversine(ctx.prevRaw, fix)
+  if (svc.ctx.prevRaw) {
+    const dt = (fix.timestamp - svc.ctx.prevRaw.timestamp) / 1000
+    const d = geo.haversine(svc.ctx.prevRaw, fix)
     if (dt > 0 && d / dt > POSITION.maxDriftSpeed) return false
   }
-  ctx.prevRaw = fix
+  svc.ctx.prevRaw = fix
   return true
 }
 
 // 导航吸附 + 唯一航向来源：段滞回（仅当进度越过路口顶点才切段，防抄近道提前跳段）
 // + 顶点窗口切线插值（过弯平滑）。返回 { point, heading }。
-export function snapInfo(p) {
+export function snapInfo(svc, p) {
   const idle = { point: p, heading: null }
-  if (store.phase !== 'navigating' || !store.settings.snapOn) return idle
-  const route = store.routes[store.selectedRoute]
+  if (svc.state.phase !== 'navigating' || !svc.state.settings.snapOn) return idle
+  const route = svc.state.routes[svc.state.selectedRoute]
   if (!route) return idle
-  const near = geo.nearestOnRoute(p, route.points, route.cum, ctx.navSegIndex)
-  let seg = ctx.navSegIndex == null ? near.index : ctx.navSegIndex
+  const near = geo.nearestOnRoute(p, route.points, route.cum, svc.ctx.navSegIndex)
+  let seg = svc.ctx.navSegIndex == null ? near.index : svc.ctx.navSegIndex
   if (near.index > seg) {
     while (seg < route.points.length - 2 && near.progress >= route.cum[seg + 1] - SNAP.segEps) seg++
   }
-  ctx.navSegIndex = seg
+  svc.ctx.navSegIndex = seg
   const sp = Math.min(near.progress, route.cum[seg + 1])
   const point = near.dist <= SNAP.maxDist ? geo.pointAtProgress(route.points, route.cum, sp) : p
   const heading = geo.tangentSmooth(route.points, route.cum, sp, SNAP.vertexWindow)

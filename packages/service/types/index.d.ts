@@ -9,9 +9,11 @@ export function startWatch(onFix: (f: any) => void, onError: (msg: string, code:
 export function stopWatch(id: number | null): void
 export function loadHWMapSdk(): Promise<any>
 export function createMap(div: HTMLElement, center: LatLng, sourceType?: 'vector' | 'raster'): any
-export function bindState(state: any): void
-export const store: any
-export function toast(text: string, type?: string, duration?: number): void
+export interface ServiceOptions { apiKey?: string; locale?: string; state?: any; thresholds?: Record<string, number>; timeouts?: Record<string, number> }
+export interface ServiceInstance { config: any; ctx: any; state: any; on(ev: string, fn: (p: any) => void): () => void; emit(ev: string, p?: any): void; [method: string]: any }
+export function createService(options?: ServiceOptions): ServiceInstance
+export class PetalNavError extends Error { code: string; messageKey: string; params: Record<string, unknown> }
+export const ERROR_CODES: Record<string, string>
 export function initMap(div: HTMLElement): Promise<void>
 export function startNavi(): void
 export function stopNavi(): void

@@ -1,11 +1,16 @@
+import { PetalNavError, ERROR_CODES as C } from '../errors.js'
+import { linkAbort } from '../infra.js'
+import { t, getLocale } from '../i18n.js'
 // 花瓣地图地点搜索 / 正地理编码：HWMapJsSDK.HWSiteService（JS SDK 内置，无 CORS 问题）
 import { haversine } from '../utils/geo.js'
 
-function invoke(method, request) {
+function invoke(method, request, { signal } = {}) {
   return new Promise((resolve, reject) => {
+    const unlink = linkAbort(signal, reject)
     const sdk = window.HWMapJsSDK
     if (!sdk || !sdk.HWSiteService) {
-      reject(new Error('地图 SDK 未就绪'))
+      unlink()
+      reject(new PetalNavError(C.SDK_NOT_READY, 'map.sdkNotReady'))
       return
     }
     const service = new sdk.HWSiteService()
@@ -13,17 +18,19 @@ function invoke(method, request) {
     const timer = setTimeout(() => {
       if (!settled) {
         settled = true
-        reject(new Error('搜索超时，请重试'))
+        unlink()
+        reject(new PetalNavError(C.SEARCH_TIMEOUT, 'search.timeout'))
       }
     }, 15000)
     const callback = (result, status) => {
       if (settled) return
       settled = true
       clearTimeout(timer)
+      unlink()
       if (String(status) === '0' && result && Array.isArray(result.sites)) {
         resolve(result.sites)
       } else {
-        reject(new Error(`搜索失败（错误码 ${status}）`))
+        reject(new PetalNavError(C.SEARCH_FAILED, 'search.fail', { code: status }))
       }
     }
     try {
@@ -32,23 +39,27 @@ function invoke(method, request) {
       if (!settled) {
         settled = true
         clearTimeout(timer)
-        reject(new Error(`搜索调用异常：${e.message || e}`))
+        unlink()
+        reject(new PetalNavError(C.SEARCH_FAILED, 'search.err', { msg: e.message || e }, e))
       }
     }
   })
 }
 
 export function searchByText(query, opts = {}) {
-  return invoke('searchByText', { query, ...opts })
+  const { signal, ...req } = opts
+  return invoke('searchByText', { query, ...req }, { signal })
 }
 
 export function geocode(address, opts = {}) {
-  return invoke('geocode', { address, ...opts })
+  const { signal, ...req } = opts
+  return invoke('geocode', { address, ...req }, { signal })
 }
 
 // 关键字搜索优先；无结果时回退正地理编码（适合完整地址）
-export async function search(query, biasLocation) {
-  const opts = { language: 'zh', pageSize: 10, pageIndex: 1 }
+export async function search(query, biasLocation, { signal } = {}) {
+  const lang = /^zh/i.test(getLocale()) ? 'zh' : 'en'
+  const opts = { language: lang, pageSize: 10, pageIndex: 1, signal }
   if (biasLocation && isFinite(biasLocation.lat) && isFinite(biasLocation.lng)) {
     opts.location = { lat: biasLocation.lat, lng: biasLocation.lng }
     opts.radius = 50000
@@ -60,7 +71,7 @@ export async function search(query, biasLocation) {
     sites = []
   }
   if (!sites.length) {
-    sites = await geocode(query, { language: 'zh' })
+    sites = await geocode(query, { language: lang, signal })
   }
   return sites
     .map((s) => ({
@@ -73,15 +84,15 @@ export async function search(query, biasLocation) {
 }
 
 // 以终点为中心搜附近停车场，附距终点距离并按距离升序
-export async function searchParking(center, radius = 2000) {
+export async function searchParking(center, radius = 2000, { signal } = {}) {
   const sites = await invoke('searchByText', {
-    query: '停车场',
+    query: t('search.parkingQuery'),
     location: { lat: center.lat, lng: center.lng },
     radius,
     pageSize: 10,
     pageIndex: 1,
-    language: 'zh'
-  })
+    language: /^zh/i.test(getLocale()) ? 'zh' : 'en'
+  }, { signal })
   return sites
     .map((s) => ({
       name: s.name || '',

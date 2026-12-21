@@ -1,27 +1,32 @@
+import { PetalNavError, ERROR_CODES as C } from '../errors.js'
+import { linkAbort } from '../infra.js'
 // 花瓣地图路径规划：HWDirectionsService
 const STATUS_TEXT = {
-  0: '成功',
-  1: '请求参数错误',
-  2: '服务内部错误',
-  3: '配额超限',
-  4: '鉴权失败（请检查 key）',
-  5: '无可用路线',
-  6: '起点或终点不支持',
-  7: '请求过于频繁'
+  0: 'dir.success',
+  1: 'dir.badParam',
+  2: 'dir.internal',
+  3: 'dir.quota',
+  4: 'dir.auth',
+  5: 'dir.noRoute',
+  6: 'dir.unsupported',
+  7: 'dir.busy'
 }
 
-export function planRoute({ origin, destination, mode, alternatives = false }) {
+export function planRoute({ origin, destination, mode, alternatives = false }, { signal } = {}) {
   return new Promise((resolve, reject) => {
+    const unlink = linkAbort(signal, reject)
     const sdk = window.HWMapJsSDK
     if (!sdk || !sdk.HWDirectionsService) {
-      reject(new Error('地图 SDK 未就绪'))
+      unlink()
+      reject(new PetalNavError(C.SDK_NOT_READY, 'map.sdkNotReady'))
       return
     }
     let settled = false
     const timer = setTimeout(() => {
       if (!settled) {
         settled = true
-        reject(new Error('路径规划超时，请重试'))
+        unlink()
+        reject(new PetalNavError(C.PLAN_TIMEOUT, 'dir.timeout'))
       }
     }, 25000)
 
@@ -29,11 +34,12 @@ export function planRoute({ origin, destination, mode, alternatives = false }) {
       if (settled) return
       settled = true
       clearTimeout(timer)
+      unlink()
       if (String(status) === '0' && result && Array.isArray(result.routes) && result.routes.length > 0) {
         resolve(result)
       } else {
-        const reason = STATUS_TEXT[status] || `错误码 ${status}`
-        reject(new Error(`路径规划失败：${reason}`))
+        const reasonKey = STATUS_TEXT[status] || 'dir.errCode'
+        reject(new PetalNavError(C.PLAN_FAILED, 'dir.fail', { reason: reasonKey, code: status }))
       }
     }
 
@@ -55,7 +61,8 @@ export function planRoute({ origin, destination, mode, alternatives = false }) {
       if (!settled) {
         settled = true
         clearTimeout(timer)
-        reject(new Error(`路径规划调用异常：${e.message || e}`))
+        unlink()
+        reject(new PetalNavError(C.PLAN_FAILED, 'dir.err', { msg: e.message || e }, e))
       }
     }
   })

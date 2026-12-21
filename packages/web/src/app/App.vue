@@ -1,7 +1,7 @@
 <script setup>
 import { defineAsyncComponent } from 'vue'
 import { store } from '../store'
-import * as ctrl from 'petal-map-service'
+import ctrl from '../service.js'
 import MapCanvas from '../components/MapCanvas.vue'
 import PlanPanel from '../components/PlanPanel.vue'
 import ToastHost from '../components/ToastHost.vue'

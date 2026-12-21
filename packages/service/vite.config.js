@@ -3,9 +3,10 @@ import { defineConfig } from 'vite'
 
 const entry = {
   index: 'src/index.js',
-  store: 'src/store.js',
+  createService: 'src/createService.js',
+  errors: 'src/errors.js',
+  i18n: 'src/i18n.js',
   config: 'src/config.js',
-  actions: 'src/actions.js',
   'utils/index': 'src/utils/index.js',
   'domain/context': 'src/domain/context.js',
   'domain/coord': 'src/domain/coord.js',
@@ -22,7 +23,6 @@ const entry = {
   'services/directions': 'src/services/directions.js',
   'services/search': 'src/services/search.js',
   'services/geolocation': 'src/services/geolocation.js',
-  'services/speech': 'src/services/speech.js',
   'services/wakelock': 'src/services/wakelock.js',
   'services/overlays': 'src/services/overlays.js'
 }

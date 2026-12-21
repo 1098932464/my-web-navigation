@@ -1,28 +1,32 @@
+// 格式化随 locale（Intl 数字/时间 + 语言包单位）
+import { t, getLocale } from '../i18n.js'
+
+const nf = () => new Intl.NumberFormat(getLocale())
+
 export function fmtDistance(m) {
   if (m == null || !isFinite(m)) return '--'
-  if (m < 1000) return `${Math.round(m)}米`
-  return `${(m / 1000).toFixed(m < 10000 ? 1 : 0)}公里`
+  if (m < 1000) return t('fmt.m', { n: nf().format(Math.round(m)) })
+  return t('fmt.km', { n: nf().format(+(m / 1000).toFixed(m < 10000 ? 1 : 0)) })
 }
 
 export function fmtDuration(s) {
   if (s == null || !isFinite(s)) return '--'
   s = Math.max(0, Math.round(s))
-  if (s < 60) return `${s}秒`
+  if (s < 60) return t('fmt.s', { n: nf().format(s) })
   const m = Math.round(s / 60)
-  if (m < 60) return `${m}分钟`
+  if (m < 60) return t('fmt.min', { n: nf().format(m) })
   const h = Math.floor(m / 60)
-  return m % 60 ? `${h}小时${m % 60}分钟` : `${h}小时`
+  return m % 60 ? t('fmt.hm', { h: nf().format(h), m: nf().format(m % 60) }) : t('fmt.h', { n: nf().format(h) })
 }
 
 export function fmtEta(secondsFromNow) {
   const d = new Date(Date.now() + Math.max(0, secondsFromNow) * 1000)
-  const pad = (n) => String(n).padStart(2, '0')
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  return new Intl.DateTimeFormat(getLocale(), { hour: '2-digit', minute: '2-digit', hour12: false }).format(d)
 }
 
 export function fmtSpeed(mps) {
   if (mps == null || !isFinite(mps)) return ''
-  return `${Math.round(mps * 3.6)} km/h`
+  return `${nf().format(Math.round(mps * 3.6))} km/h`
 }
 
 export function fmtCoord(p) {

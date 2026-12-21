@@ -1,76 +1,74 @@
+import { t } from '../i18n.js'
 // 设置开关：语音 / 滤波 / 滤波噪声 / 吸附 / 常亮 / 限速 / 震动 / 偏移阈值 / 坐标纠偏，
 // 以及纠偏开关变化后重建覆盖物保证坐标系一致。
-import { store, toast } from '../store'
-import { setVoiceEnabled } from '../services/speech'
 import { setWakeWant } from '../services/wakelock'
-import { ctx } from './context'
 import { displayCoord, carScreenRot } from './coord'
 import { originDisplay, selectRoute, fitOverview } from './planning'
 
-export function toggleVoice() {
-  store.navi.voice = !store.navi.voice
-  setVoiceEnabled(store.navi.voice)
-  toast(store.navi.voice ? '语音播报已开启' : '语音播报已关闭')
+export function toggleVoice(svc, ) {
+  svc.state.navi.voice = !svc.state.navi.voice
+  svc.emit('voice-change', svc.state.navi.voice)
+  svc.emit('notify', { key: svc.state.navi.voice ? 'svc.voiceOn' : 'svc.voiceOff' })
 }
 
-export function toggleFilter() {
-  store.settings.filterOn = !store.settings.filterOn
-  ctx.kalman.reset()
-  toast(store.settings.filterOn ? '卡尔曼滤波已开启' : '卡尔曼滤波已关闭')
+export function toggleFilter(svc, ) {
+  svc.state.settings.filterOn = !svc.state.settings.filterOn
+  svc.ctx.kalman.reset()
+  svc.emit('notify', { key: svc.state.settings.filterOn ? 'svc.filterOn' : 'svc.filterOff' })
 }
 
-export function setKalmanSigma(v) {
-  store.settings.kalmanSigma = v
-  ctx.kalman.sigma = v
+export function setKalmanSigma(svc, v) {
+  svc.state.settings.kalmanSigma = v
+  svc.ctx.kalman.sigma = v
 }
 
-export function toggleSnap() {
-  store.settings.snapOn = !store.settings.snapOn
-  toast(store.settings.snapOn ? '导航路线吸附已开启' : '导航路线吸附已关闭')
+export function toggleSnap(svc, ) {
+  svc.state.settings.snapOn = !svc.state.settings.snapOn
+  svc.emit('notify', { key: svc.state.settings.snapOn ? 'svc.snapOn' : 'svc.snapOff' })
 }
 
-export function toggleWakeLock() {
-  store.wakeLock.on = !store.wakeLock.on
-  setWakeWant(store.wakeLock.on && store.phase === 'navigating')
-  toast(store.wakeLock.on ? '导航屏幕常亮已开启' : '导航屏幕常亮已关闭')
+export function toggleWakeLock(svc, ) {
+  svc.state.wakeLock.on = !svc.state.wakeLock.on
+  setWakeWant(svc, svc.state.wakeLock.on && svc.state.phase === 'navigating')
+  svc.emit('notify', { key: svc.state.wakeLock.on ? 'svc.wakeOn' : 'svc.wakeOff' })
 }
 
-export function setSpeedLimit(v) {
-  store.settings.speedLimit = v
+export function setSpeedLimit(svc, v) {
+  svc.state.settings.speedLimit = v
 }
 
-export function toggleVibrate() {
-  store.settings.vibrate = !store.settings.vibrate
-  toast(store.settings.vibrate ? '提醒震动已开启' : '提醒震动已关闭')
+export function toggleVibrate(svc, ) {
+  svc.state.settings.vibrate = !svc.state.settings.vibrate
+  svc.emit('notify', { key: svc.state.settings.vibrate ? 'svc.vibrateOn' : 'svc.vibrateOff' })
 }
 
-export function setOffRouteThreshold(v) {
-  store.settings.offRouteThreshold = v
+export function setOffRouteThreshold(svc, v) {
+  svc.state.settings.offRouteThreshold = v
 }
 
-export function toggleGcj02() {
-  store.settings.gcj02 = !store.settings.gcj02
-  toast(store.settings.gcj02 ? '已开启 GCJ-02 坐标纠偏' : '已关闭坐标纠偏')
-  refreshCoordOverlays()
+export function toggleGcj02(svc, ) {
+  svc.state.settings.gcj02 = !svc.state.settings.gcj02
+  svc.emit('notify', { key: svc.state.settings.gcj02 ? 'svc.gcjOn' : 'svc.gcjOff' })
+  refreshCoordOverlays(svc, )
 }
 
-export function toggleAutoCoord() {
-  store.settings.autoCoord = !store.settings.autoCoord
-  toast(store.settings.autoCoord ? '已开启按区域自动纠偏' : '已关闭自动纠偏，使用手动设置')
-  refreshCoordOverlays()
+export function toggleAutoCoord(svc, ) {
+  svc.state.settings.autoCoord = !svc.state.settings.autoCoord
+  svc.emit('notify', { key: svc.state.settings.autoCoord ? 'svc.autoCoordOn' : 'svc.autoCoordOff' })
+  refreshCoordOverlays(svc, )
 }
 
 // 纠偏开关变化后，用同一套 displayCoord 重建所有覆盖物，保证坐标系一致
-function refreshCoordOverlays() {
-  if (ctx.overlays && ctx.lastFix) {
-    const p = ctx.lastFix.mapCoord ? { lat: ctx.lastFix.lat, lng: ctx.lastFix.lng } : displayCoord(ctx.lastFix)
-    ctx.overlays.setLocation(p, store.phase === 'navigating', carScreenRot(store.navi.heading))
+function refreshCoordOverlays(svc, ) {
+  if (svc.ctx.overlays && svc.ctx.lastFix) {
+    const p = svc.ctx.lastFix.mapCoord ? { lat: svc.ctx.lastFix.lat, lng: svc.ctx.lastFix.lng } : displayCoord(svc, svc.ctx.lastFix)
+    svc.ctx.overlays.setLocation(p, svc.state.phase === 'navigating', carScreenRot(svc, svc.state.navi.heading))
   }
-  if (ctx.overlays && store.destination) {
-    ctx.overlays.setEndpoints(originDisplay(), displayCoord(store.destination))
+  if (svc.ctx.overlays && svc.state.destination) {
+    svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, svc.state.destination))
   }
-  if (store.routes.length && store.phase === 'preview') {
-    ctx.overlays.drawRoutes(store.routes, store.selectedRoute, selectRoute)
-    fitOverview()
+  if (svc.state.routes.length && svc.state.phase === 'preview') {
+    svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i))
+    fitOverview(svc, )
   }
 }

@@ -1,358 +1,356 @@
+import { t } from '../i18n.js'
 // 导航状态机：开始/退出/到达/回到导航、逐点更新（超速/偏移/接近/已走过/转向播报）、
 // 重算、模拟导航。跨模块共享状态一律走 ctx。
-import { store, toast } from '../store'
 import { planRoute } from '../services/directions'
-import { speak, cancelSpeech } from '../services/speech'
 import { setWakeWant, releaseWake } from '../services/wakelock'
 import { buildRoute, actionText } from '../utils/route'
 import * as geo from '../utils/geo'
 import { fmtDistance, fmtDuration, fmtEta } from '../utils/format'
 import { MODES, NAVI_DEFAULTS, APPROACH_DISTANCES, SPEED, PARKING, MAP_HEADING_TAU } from '../config'
-import { ctx } from './context'
 import { displayCoord, mapTargetHeading, headingUpActive } from './coord'
 import { selectRoute, fitOverview } from './planning'
 import { resetParking, fetchParking } from './parking'
 import { startWatch, stopWatch, applyFix } from './location'
 
-export function startNavi() {
-  const route = store.routes[store.selectedRoute]
+export function startNavi(svc, ) {
+  const route = svc.state.routes[svc.state.selectedRoute]
   if (!route) return
-  store.phase = 'navigating'
-  resetNaviTracking(route)
-  store.navi.follow = true
-  ctx.userInteracting = false
-  ctx.followProtectUntil = Date.now() + 400
-  resetParking()
-  if (ctx.overlays) ctx.overlays.clearPassed()
-  setWakeWant(store.wakeLock.on)
-  ctx.mapHeading = geo.tangentAtProgress(route.points, route.cum, 0) || 0
-  ctx.lastMapHeadingTs = 0
-  if (ctx.map) {
-    const p = store.location ? displayCoord(store.location) : route.points[0]
-    ctx.map.setCenter(p)
-    ctx.map.setZoom(NAVI_DEFAULTS.followZoom)
-    ctx.map.setHeading(mapTargetHeading())
+  svc.state.phase = 'navigating'
+  resetNaviTracking(svc, route)
+  svc.state.navi.follow = true
+  svc.ctx.userInteracting = false
+  svc.ctx.followProtectUntil = Date.now() + 400
+  resetParking(svc, )
+  if (svc.ctx.overlays) svc.ctx.overlays.clearPassed()
+  setWakeWant(svc, svc.state.wakeLock.on)
+  svc.ctx.mapHeading = geo.tangentAtProgress(route.points, route.cum, 0) || 0
+  svc.ctx.lastMapHeadingTs = 0
+  if (svc.ctx.map) {
+    const p = svc.state.location ? displayCoord(svc, svc.state.location) : route.points[0]
+    svc.ctx.map.setCenter(p)
+    svc.ctx.map.setZoom(NAVI_DEFAULTS.followZoom)
+    svc.ctx.map.setHeading(mapTargetHeading(svc, ))
   }
-  ctx.overlays.drawRoutes(store.routes, store.selectedRoute, selectRoute, { onlySelected: true })
-  speak(`开始导航，全程${fmtDistance(route.totalDistance)}，预计${fmtDuration(route.totalDuration)}`)
-  if (store.navi.simulate) startSimulation()
+  svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i), { onlySelected: true })
+  svc.emit('announce', { key: 'svc.startSpeak', params: { dist: fmtDistance(route.totalDistance), dur: fmtDuration(route.totalDuration) }, priority: true })
+  if (svc.state.navi.simulate) startSimulation(svc, )
 }
 
-export function stopNavi() {
-  stopSimulation()
-  cancelSpeech()
-  releaseWake()
-  store.parking.available = false
-  store.parking.open = false
-  if (ctx.overlays) ctx.overlays.clearPassed()
-  store.phase = 'preview'
-  store.navi.offRoute = false
-  store.navi.rerouting = false
-  ctx.offRouteCount = 0
-  if (ctx.map) ctx.map.setHeading(0)
-  ctx.overlays.drawRoutes(store.routes, store.selectedRoute, selectRoute)
-  fitOverview()
+export function stopNavi(svc, ) {
+  stopSimulation(svc, )
+  svc.emit('cancel-announce')
+  releaseWake(svc, )
+  svc.state.parking.available = false
+  svc.state.parking.open = false
+  if (svc.ctx.overlays) svc.ctx.overlays.clearPassed()
+  svc.state.phase = 'preview'
+  svc.state.navi.offRoute = false
+  svc.state.navi.rerouting = false
+  svc.ctx.offRouteCount = 0
+  if (svc.ctx.map) svc.ctx.map.setHeading(0)
+  svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i))
+  fitOverview(svc, )
 }
 
-export function finishArrival() {
-  stopSimulation()
-  cancelSpeech()
-  releaseWake()
-  store.parking.available = false
-  store.parking.open = false
-  if (ctx.overlays) ctx.overlays.clearPassed()
-  store.phase = 'plan'
-  store.routes = []
-  store.navi.offRoute = false
-  if (ctx.overlays) ctx.overlays.clearRoutes()
-  if (ctx.map) {
-    ctx.map.setHeading(0)
-    if (store.destination) {
-      ctx.map.setCenter(displayCoord(store.destination))
-      ctx.map.setZoom(15)
+export function finishArrival(svc, ) {
+  stopSimulation(svc, )
+  svc.emit('cancel-announce')
+  releaseWake(svc, )
+  svc.state.parking.available = false
+  svc.state.parking.open = false
+  if (svc.ctx.overlays) svc.ctx.overlays.clearPassed()
+  svc.state.phase = 'plan'
+  svc.state.routes = []
+  svc.state.navi.offRoute = false
+  if (svc.ctx.overlays) svc.ctx.overlays.clearRoutes()
+  if (svc.ctx.map) {
+    svc.ctx.map.setHeading(0)
+    if (svc.state.destination) {
+      svc.ctx.map.setCenter(displayCoord(svc, svc.state.destination))
+      svc.ctx.map.setZoom(15)
     }
   }
 }
 
-export function backToNavi() {
-  ctx.followProtectUntil = Date.now() + 400 // 保护期：防止同一次触摸的后续事件立刻再暂停
-  store.navi.follow = true
-  ctx.userInteracting = false
-  if (ctx.map && ctx.lastFix) {
-    const p = ctx.lastFix.mapCoord ? { lat: ctx.lastFix.lat, lng: ctx.lastFix.lng } : displayCoord(ctx.lastFix)
-    ctx.map.setCenter(p)
-    ctx.map.setZoom(NAVI_DEFAULTS.followZoom)
-    ctx.map.setHeading(mapTargetHeading())
+export function backToNavi(svc, ) {
+  svc.ctx.followProtectUntil = Date.now() + 400 // 保护期：防止同一次触摸的后续事件立刻再暂停
+  svc.state.navi.follow = true
+  svc.ctx.userInteracting = false
+  if (svc.ctx.map && svc.ctx.lastFix) {
+    const p = svc.ctx.lastFix.mapCoord ? { lat: svc.ctx.lastFix.lat, lng: svc.ctx.lastFix.lng } : displayCoord(svc, svc.ctx.lastFix)
+    svc.ctx.map.setCenter(p)
+    svc.ctx.map.setZoom(NAVI_DEFAULTS.followZoom)
+    svc.ctx.map.setHeading(mapTargetHeading(svc, ))
   }
 }
 
-export function resetNaviTracking(route) {
-  ctx.offRouteCount = 0
-  ctx.lastRerouteAt = 0
-  ctx.navSegIndex = null
-  ctx.announced = new Set()
-  ctx.approachAnnounced = new Set()
-  ctx.speedBad = 0
-  ctx.speedGood = 0
-  store.navi.speeding = false
-  store.navi.approachLevel = 0
-  store.navi.offRoute = false
-  store.navi.offRouteDistance = 0
-  store.navi.rerouting = false
-  store.navi.rerouteError = ''
-  store.navi.remainingDistance = route.totalDistance
-  store.navi.remainingDuration = route.totalDuration
-  store.navi.eta = fmtEta(route.totalDuration)
-  store.navi.stepIndex = 0
-  store.navi.maneuverDistance = route.steps.length ? route.cum[route.steps[0].endIndex] : 0
-  store.navi.maneuverAction = route.steps.length ? route.steps[0].action || 'STRAIGHT' : 'ARRIVE'
-  store.navi.maneuverInstruction = route.steps.length
+export function resetNaviTracking(svc, route) {
+  svc.ctx.offRouteCount = 0
+  svc.ctx.lastRerouteAt = 0
+  svc.ctx.navSegIndex = null
+  svc.ctx.announced = new Set()
+  svc.ctx.approachAnnounced = new Set()
+  svc.ctx.speedBad = 0
+  svc.ctx.speedGood = 0
+  svc.state.navi.speeding = false
+  svc.state.navi.approachLevel = 0
+  svc.state.navi.offRoute = false
+  svc.state.navi.offRouteDistance = 0
+  svc.state.navi.rerouting = false
+  svc.state.navi.rerouteError = ''
+  svc.state.navi.remainingDistance = route.totalDistance
+  svc.state.navi.remainingDuration = route.totalDuration
+  svc.state.navi.eta = fmtEta(route.totalDuration)
+  svc.state.navi.stepIndex = 0
+  svc.state.navi.maneuverDistance = route.steps.length ? route.cum[route.steps[0].endIndex] : 0
+  svc.state.navi.maneuverAction = route.steps.length ? route.steps[0].action || 'STRAIGHT' : 'ARRIVE'
+  svc.state.navi.maneuverInstruction = route.steps.length
     ? route.steps[0].instruction || actionText(route.steps[0].action)
-    : '到达目的地'
+    : t('nav.arrive')
 }
 
-export function updateNavigation(p, fix, centerP) {
-  const route = store.routes[store.selectedRoute]
+export function updateNavigation(svc, p, fix, centerP) {
+  const route = svc.state.routes[svc.state.selectedRoute]
   if (!route) return
-  store.navi.speed = fix.speed != null ? fix.speed : 0
+  svc.state.navi.speed = fix.speed != null ? fix.speed : 0
   // 超速判定（防抖；真实逐路限速 JS SDK 未必提供，按可设阈值）
   const kmh = (fix.speed || 0) * 3.6
-  if (kmh > store.settings.speedLimit) {
-    ctx.speedBad++
-    ctx.speedGood = 0
-    if (ctx.speedBad >= SPEED.badTicks && !store.navi.speeding) {
-      store.navi.speeding = true
-      speak(`超速提醒，当前${Math.round(kmh)}公里每小时`, { priority: true })
-      vibrate([200, 100, 200])
+  if (kmh > svc.state.settings.speedLimit) {
+    svc.ctx.speedBad++
+    svc.ctx.speedGood = 0
+    if (svc.ctx.speedBad >= SPEED.badTicks && !svc.state.navi.speeding) {
+      svc.state.navi.speeding = true
+      svc.emit('announce', { key: 'svc.speedSpeak', params: { kmh: Math.round(kmh) }, priority: true })
+      vibrate(svc, [200, 100, 200])
     }
   } else {
-    ctx.speedGood++
-    ctx.speedBad = 0
-    if (ctx.speedGood >= SPEED.goodTicks) store.navi.speeding = false
+    svc.ctx.speedGood++
+    svc.ctx.speedBad = 0
+    if (svc.ctx.speedGood >= SPEED.goodTicks) svc.state.navi.speeding = false
   }
-  const near = geo.nearestOnRoute(p, route.points, route.cum, ctx.navSegIndex)
-  const threshold = store.settings.offRouteThreshold
+  const near = geo.nearestOnRoute(p, route.points, route.cum, svc.ctx.navSegIndex)
+  const threshold = svc.state.settings.offRouteThreshold
 
   // 偏移判定（连续多次超阈值才触发，回到阈值 60% 以内解除）
   if (near.dist > threshold) {
-    ctx.offRouteCount++
-    store.navi.offRouteDistance = near.dist
-    if (ctx.offRouteCount >= NAVI_DEFAULTS.offRouteFixes && !store.navi.offRoute) {
-      enterOffRoute()
+    svc.ctx.offRouteCount++
+    svc.state.navi.offRouteDistance = near.dist
+    if (svc.ctx.offRouteCount >= NAVI_DEFAULTS.offRouteFixes && !svc.state.navi.offRoute) {
+      enterOffRoute(svc, )
     }
   } else {
-    ctx.offRouteCount = 0
-    if (store.navi.offRoute && near.dist < threshold * 0.6) {
-      store.navi.offRoute = false
-      store.navi.rerouteError = ''
-      toast('已回到路线上', 'success')
-      speak('已回到路线上')
+    svc.ctx.offRouteCount = 0
+    if (svc.state.navi.offRoute && near.dist < threshold * 0.6) {
+      svc.state.navi.offRoute = false
+      svc.state.navi.rerouteError = ''
+      svc.emit('notify', { key: 'svc.backOnRoute', type: 'success' })
+      svc.emit('announce', { key: 'svc.backOnRoute', priority: true })
     }
   }
 
-  if (!store.navi.offRoute) {
+  if (!svc.state.navi.offRoute) {
     const remaining = Math.max(0, route.totalDistance - near.progress)
     const frac = route.totalDistance > 0 ? remaining / route.totalDistance : 0
-    store.navi.remainingDistance = remaining
-    store.navi.remainingDuration = route.totalDuration * frac
-    store.navi.eta = fmtEta(route.totalDuration * frac)
+    svc.state.navi.remainingDistance = remaining
+    svc.state.navi.remainingDuration = route.totalDuration * frac
+    svc.state.navi.eta = fmtEta(route.totalDuration * frac)
     // 驾车接近终点：推荐附近停车场
-    if (store.mode === 'driving' && remaining <= PARKING.triggerDistance && !store.parking.dismissed) {
-      store.parking.available = true
-      if (!store.parking.fetched && !store.parking.loading) fetchParking()
+    if (svc.state.mode === 'driving' && remaining <= PARKING.triggerDistance && !svc.state.parking.dismissed) {
+      svc.state.parking.available = true
+      if (!svc.state.parking.fetched && !svc.state.parking.loading) fetchParking(svc, )
     }
     // 已走过路段灰色覆盖（节流更新，不必每帧）
     const nowMs = Date.now()
-    if (nowMs - ctx.lastPassedAt > 1500) {
-      ctx.lastPassedAt = nowMs
+    if (nowMs - svc.ctx.lastPassedAt > 1500) {
+      svc.ctx.lastPassedAt = nowMs
       const head = geo.pointAtProgress(route.points, route.cum, near.progress)
       const slice = route.points.slice(0, near.index + 1)
       slice.push(head)
-      if (ctx.overlays) ctx.overlays.setPassed(slice)
+      if (svc.ctx.overlays) svc.ctx.overlays.setPassed(slice)
     }
 
     let si = route.steps.findIndex((s) => route.cum[s.endIndex] >= near.progress - 1e-6)
     if (si < 0) si = route.steps.length - 1
-    store.navi.stepIndex = si
+    svc.state.navi.stepIndex = si
     const step = route.steps[si]
     const maneuverDist = Math.max(0, route.cum[step.endIndex] - near.progress)
-    store.navi.maneuverDistance = maneuverDist
+    svc.state.navi.maneuverDistance = maneuverDist
     // action/instruction 描述该步【终点】的转向：当前待执行转向即 steps[si]（修正 off-by-one）
-    store.navi.maneuverAction = step.action || 'STRAIGHT'
-    store.navi.maneuverInstruction = step.instruction || actionText(step.action)
-    announceManeuver(si, maneuverDist, step)
+    svc.state.navi.maneuverAction = step.action || 'STRAIGHT'
+    svc.state.navi.maneuverInstruction = step.instruction || actionText(step.action)
+    announceManeuver(svc, si, maneuverDist, step)
 
     // 接近目的地分级提示
     const destPt = route.points[route.points.length - 1]
     const distToDest = geo.haversine(p, destPt)
     const level = distToDest <= APPROACH_DISTANCES[1] ? 2 : distToDest <= APPROACH_DISTANCES[0] ? 1 : 0
-    if (level > store.navi.approachLevel) {
-      store.navi.approachLevel = level
-      if (!ctx.approachAnnounced.has(level)) {
-        ctx.approachAnnounced.add(level)
-        speak(`接近目的地，约${fmtDistance(APPROACH_DISTANCES[level - 1])}`)
-        vibrate([100])
+    if (level > svc.state.navi.approachLevel) {
+      svc.state.navi.approachLevel = level
+      if (!svc.ctx.approachAnnounced.has(level)) {
+        svc.ctx.approachAnnounced.add(level)
+        svc.emit('announce', { key: 'svc.approachSpeak', params: { dist: fmtDistance(APPROACH_DISTANCES[level - 1]) }, priority: true })
+        vibrate(svc, [100])
       }
-    } else if (level < store.navi.approachLevel) {
-      store.navi.approachLevel = level
+    } else if (level < svc.state.navi.approachLevel) {
+      svc.state.navi.approachLevel = level
     }
     if (distToDest <= NAVI_DEFAULTS.arriveDistance || remaining <= 15) {
-      arrive()
+      arrive(svc, )
       return
     }
   }
 
   // 车头朝上：地图旋转目标=唯一航向来源（吸附点路线切线），极轻时间平滑过弯；
   // 用户单指平移/双指捏合（暂停跟随）期间冻结旋转，避免与手势冲突
-  if (store.navi.follow && !ctx.userInteracting) {
-    const targetH = store.navi.heading
+  if (svc.state.navi.follow && !svc.ctx.userInteracting) {
+    const targetH = svc.state.navi.heading
     const nowTs = fix.timestamp || Date.now()
-    const dt = ctx.lastMapHeadingTs ? Math.max(0.05, Math.min(2, (nowTs - ctx.lastMapHeadingTs) / 1000)) : 1
-    ctx.lastMapHeadingTs = nowTs
-    const dh = ((targetH - ctx.mapHeading + 540) % 360) - 180
+    const dt = svc.ctx.lastMapHeadingTs ? Math.max(0.05, Math.min(2, (nowTs - svc.ctx.lastMapHeadingTs) / 1000)) : 1
+    svc.ctx.lastMapHeadingTs = nowTs
+    const dh = ((targetH - svc.ctx.mapHeading + 540) % 360) - 180
     const tau = Math.abs(dh) > 30 ? MAP_HEADING_TAU.turn : MAP_HEADING_TAU.straight
     const alpha = Math.min(1, Math.max(0.3, 1 - Math.exp(-dt / tau)))
-    ctx.mapHeading = geo.lerpAngle(ctx.mapHeading, targetH, alpha)
-    if (ctx.map) ctx.map.setHeading(mapTargetHeading())
+    svc.ctx.mapHeading = geo.lerpAngle(svc.ctx.mapHeading, targetH, alpha)
+    if (svc.ctx.map) svc.ctx.map.setHeading(mapTargetHeading(svc, ))
   }
   // 运行时旋转能力检测：setHeading 后 getHeading 不收敛 => 浏览器不支持（如部分 iOS Safari），
   // 诚实降级朝北 + 车标指行进，避免"地图不转却车标朝上"的错位
-  if (!ctx.rotateChecked && ctx.map && typeof ctx.map.getHeading === 'function') {
-    ctx.rotateChecked = true
+  if (!svc.ctx.rotateChecked && svc.ctx.map && typeof svc.ctx.map.getHeading === 'function') {
+    svc.ctx.rotateChecked = true
     setTimeout(() => {
-      if (!ctx.map || !headingUpActive()) return
-      const got = ctx.map.getHeading()
-      if (Math.abs(((got - ctx.mapHeading + 540) % 360) - 180) > 5) {
-        ctx.rotateSupported = false
-        ctx.map.setHeading(0)
-        toast('当前浏览器不支持地图旋转，已朝北显示、车标指行进方向', 'info', 5000)
+      if (!svc.ctx.map || !headingUpActive(svc, )) return
+      const got = svc.ctx.map.getHeading()
+      if (Math.abs(((got - svc.ctx.mapHeading + 540) % 360) - 180) > 5) {
+        svc.ctx.rotateSupported = false
+        svc.ctx.map.setHeading(0)
+        svc.emit('notify', { key: 'svc.rotateUnsupported', type: 'info', duration: 5000 })
       }
     }, 900)
   }
 
   // 跟随模式
-  if (store.navi.follow && ctx.map && !ctx.userInteracting) {
-    ctx.map.setCenter(centerP || p)
+  if (svc.state.navi.follow && svc.ctx.map && !svc.ctx.userInteracting) {
+    svc.ctx.map.setCenter(centerP || p)
     // 跟随激活时自动维持导航近景级别（高速略放宽）；手动拖拽/捏合暂停跟随时不抢 zoom
-    const targetZoom = store.navi.speed > 25 ? NAVI_DEFAULTS.followZoom - 1 : NAVI_DEFAULTS.followZoom
-    if (Math.abs(ctx.map.getZoom() - targetZoom) > 0.5) ctx.map.setZoom(targetZoom)
+    const targetZoom = svc.state.navi.speed > 25 ? NAVI_DEFAULTS.followZoom - 1 : NAVI_DEFAULTS.followZoom
+    if (Math.abs(svc.ctx.map.getZoom() - targetZoom) > 0.5) svc.ctx.map.setZoom(targetZoom)
   }
 }
 
-function announceManeuver(si, dist, step) {
+function announceManeuver(svc, si, dist, step) {
   if (!step) return
   for (const d of NAVI_DEFAULTS.maneuverAnnounceDistances) {
     const key = `${si}:${d}`
-    if (dist <= d && !ctx.announced.has(key)) {
-      ctx.announced.add(key)
-      speak(`前方${fmtDistance(dist)}，${actionText(step.action)}`)
+    if (dist <= d && !svc.ctx.announced.has(key)) {
+      svc.ctx.announced.add(key)
+      svc.emit('announce', { key: 'svc.turnSpeak', params: { dist: fmtDistance(dist), action: actionText(step.action) }, priority: true })
       break
     }
   }
 }
 
-function enterOffRoute() {
-  store.navi.offRoute = true
-  toast('已偏离路线，正在重新规划', 'error', 4000)
-  speak('您已偏离路线，正在重新规划', { priority: true })
+function enterOffRoute(svc, ) {
+  svc.state.navi.offRoute = true
+  svc.emit('notify', { key: 'svc.offRouteReroute', type: 'error', duration: 4000 })
+  svc.emit('announce', { key: 'svc.offRouteSpeak', priority: true })
   if (navigator.vibrate) navigator.vibrate([200, 100, 200])
-  reroute()
+  reroute(svc, )
 }
 
-export async function reroute(force = false) {
-  if (store.navi.rerouting || store.phase !== 'navigating') return
+export async function reroute(svc, force = false) {
+  if (svc.state.navi.rerouting || svc.state.phase !== 'navigating') return
   const now = Date.now()
-  if (!force && now - ctx.lastRerouteAt < NAVI_DEFAULTS.rerouteCooldown) return
-  const origin = ctx.lastFix
-  if (!origin || !store.destination) return
-  ctx.lastRerouteAt = now
-  store.navi.rerouting = true
-  store.navi.rerouteError = ''
+  if (!force && now - svc.ctx.lastRerouteAt < NAVI_DEFAULTS.rerouteCooldown) return
+  const origin = svc.ctx.lastFix
+  if (!origin || !svc.state.destination) return
+  svc.ctx.lastRerouteAt = now
+  svc.state.navi.rerouting = true
+  svc.state.navi.rerouteError = ''
   try {
     const result = await planRoute({
-      origin: origin.mapCoord ? { lat: origin.lat, lng: origin.lng } : displayCoord(origin),
-      destination: displayCoord(store.destination),
-      mode: store.mode,
+      origin: origin.mapCoord ? { lat: origin.lat, lng: origin.lng } : displayCoord(svc, origin),
+      destination: displayCoord(svc, svc.state.destination),
+      mode: svc.state.mode,
       alternatives: false
     })
-    store.routes = result.routes.map((r, i) => buildRoute(r, i))
-    store.selectedRoute = 0
-    const route = store.routes[0]
-    resetNaviTracking(route)
-    ctx.overlays.drawRoutes(store.routes, 0, selectRoute, { onlySelected: true })
-    if (ctx.overlays) ctx.overlays.clearPassed()
-    ctx.lastPassedAt = 0
-    toast('已重新规划路线', 'success')
-    speak('已重新规划路线')
-    if (store.navi.simulate) {
+    svc.state.routes = result.routes.map((r, i) => buildRoute(r, i))
+    svc.state.selectedRoute = 0
+    const route = svc.state.routes[0]
+    resetNaviTracking(svc, route)
+    svc.ctx.overlays.drawRoutes(svc.state.routes, 0, (i) => selectRoute(svc, i), { onlySelected: true })
+    if (svc.ctx.overlays) svc.ctx.overlays.clearPassed()
+    svc.ctx.lastPassedAt = 0
+    svc.emit('notify', { key: 'svc.rerouted', type: 'success' })
+    svc.emit('announce', { key: 'svc.rerouted', priority: true })
+    if (svc.state.navi.simulate) {
       // 模拟模式下从新路线起点继续
-      stopSimulation()
-      ctx.simProgress = 0
-      startSimulation()
+      stopSimulation(svc, )
+      svc.ctx.simProgress = 0
+      startSimulation(svc, )
     }
   } catch (e) {
-    store.navi.rerouteError = e.message
-    toast(`重新规划失败：${e.message}`, 'error', 4000)
+    svc.state.navi.rerouteError = e.message
+    svc.emit('notify', { key: 'svc.rerouteFail', params: { msg: e.message }, type: 'error', duration: 4000 })
   } finally {
-    store.navi.rerouting = false
+    svc.state.navi.rerouting = false
   }
 }
 
-function arrive() {
-  store.phase = 'arrived'
-  stopSimulation()
-  store.navi.offRoute = false
-  store.navi.follow = true
-  speak('已到达目的地，导航结束', { priority: true })
-  toast('已到达目的地', 'success', 4000)
-  vibrate([200, 100, 200])
-  releaseWake()
-  if (ctx.map && store.destination) {
-    ctx.map.setCenter(displayCoord(store.destination))
-    ctx.map.setZoom(16)
-    ctx.map.setHeading(0)
+function arrive(svc, ) {
+  svc.state.phase = 'arrived'
+  stopSimulation(svc, )
+  svc.state.navi.offRoute = false
+  svc.state.navi.follow = true
+  svc.emit('announce', { key: 'svc.arriveSpeak', priority: true })
+  svc.emit('notify', { key: 'svc.arrived', type: 'success', duration: 4000 })
+  vibrate(svc, [200, 100, 200])
+  releaseWake(svc, )
+  if (svc.ctx.map && svc.state.destination) {
+    svc.ctx.map.setCenter(displayCoord(svc, svc.state.destination))
+    svc.ctx.map.setZoom(16)
+    svc.ctx.map.setHeading(0)
   }
 }
 
-function vibrate(pattern) {
-  if (store.settings.vibrate && navigator.vibrate) navigator.vibrate(pattern)
+function vibrate(svc, pattern) {
+  if (svc.state.settings.vibrate && navigator.vibrate) navigator.vibrate(pattern)
 }
 
 // ---- 模拟导航（桌面调试 / 演示用）----
-export function toggleSimulate() {
-  store.navi.simulate = !store.navi.simulate
-  if (store.navi.simulate) {
-    toast('模拟导航已开启：沿路线自动移动', 'info', 3500)
-    if (store.phase === 'navigating') startSimulation()
+export function toggleSimulate(svc, ) {
+  svc.state.navi.simulate = !svc.state.navi.simulate
+  if (svc.state.navi.simulate) {
+    svc.emit('notify', { key: 'svc.simOn', type: 'info', duration: 3500 })
+    if (svc.state.phase === 'navigating') startSimulation(svc, )
   } else {
-    store.navi.simOffset = false
-    stopSimulation()
-    toast('模拟导航已关闭，恢复真实定位')
-    startWatch()
+    svc.state.navi.simOffset = false
+    stopSimulation(svc, )
+    svc.emit('notify', { key: 'svc.simOff' })
+    startWatch(svc, )
   }
 }
 
-export function toggleSimOffset() {
-  store.navi.simOffset = !store.navi.simOffset
-  toast(store.navi.simOffset ? '已模拟偏离路线 120 米' : '已回到模拟路线上', store.navi.simOffset ? 'error' : 'success')
+export function toggleSimOffset(svc, ) {
+  svc.state.navi.simOffset = !svc.state.navi.simOffset
+  svc.emit('notify', { key: svc.state.navi.simOffset ? 'svc.simOffsetOn' : 'svc.simOffsetOff' })
 }
 
-function startSimulation() {
-  stopSimulation()
-  const route = store.routes[store.selectedRoute]
+function startSimulation(svc, ) {
+  stopSimulation(svc, )
+  const route = svc.state.routes[svc.state.selectedRoute]
   if (!route) return
-  stopWatch() // 模拟期间暂停真实 watch，避免互相覆盖
-  const mode = MODES.find((m) => m.key === store.mode) || MODES[0]
+  stopWatch(svc, ) // 模拟期间暂停真实 watch，避免互相覆盖
+  const mode = MODES.find((m) => m.key === svc.state.mode) || MODES[0]
   const speed = mode.simSpeed
   const stepMs = 500
-  if (ctx.lastFix && !ctx.lastFix.simulated) {
-    const near = geo.nearestOnRoute(displayCoord(ctx.lastFix), route.points, route.cum, ctx.navSegIndex)
-    ctx.simProgress = near.progress
+  if (svc.ctx.lastFix && !svc.ctx.lastFix.simulated) {
+    const near = geo.nearestOnRoute(displayCoord(svc, svc.ctx.lastFix), route.points, route.cum, svc.ctx.navSegIndex)
+    svc.ctx.simProgress = near.progress
   }
-  ctx.simTimer = setInterval(() => {
-    ctx.simProgress = Math.min(route.totalDistance, ctx.simProgress + (speed * stepMs) / 1000)
-    const p = geo.pointAtProgress(route.points, route.cum, ctx.simProgress)
-    const p2 = geo.pointAtProgress(route.points, route.cum, Math.min(route.totalDistance, ctx.simProgress + 3))
+  svc.ctx.simTimer = setInterval(() => {
+    svc.ctx.simProgress = Math.min(route.totalDistance, svc.ctx.simProgress + (speed * stepMs) / 1000)
+    const p = geo.pointAtProgress(route.points, route.cum, svc.ctx.simProgress)
+    const p2 = geo.pointAtProgress(route.points, route.cum, Math.min(route.totalDistance, svc.ctx.simProgress + 3))
     const hd = geo.bearing(p, p2)
     let fix = {
       lat: p.lat,
@@ -364,18 +362,18 @@ function startSimulation() {
       mapCoord: true,
       simulated: true
     }
-    if (store.navi.simOffset) {
+    if (svc.state.navi.simOffset) {
       const off = geo.offsetPoint(p, (hd + 90) % 360, 120)
       fix = { ...fix, lat: off.lat, lng: off.lng }
     }
-    applyFix(fix)
-    if (ctx.simProgress >= route.totalDistance) stopSimulation()
+    applyFix(svc, fix)
+    if (svc.ctx.simProgress >= route.totalDistance) stopSimulation(svc, )
   }, stepMs)
 }
 
-export function stopSimulation() {
-  if (ctx.simTimer != null) {
-    clearInterval(ctx.simTimer)
-    ctx.simTimer = null
+export function stopSimulation(svc, ) {
+  if (svc.ctx.simTimer != null) {
+    clearInterval(svc.ctx.simTimer)
+    svc.ctx.simTimer = null
   }
 }

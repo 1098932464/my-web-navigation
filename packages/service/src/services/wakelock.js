@@ -1,54 +1,49 @@
-// 屏幕常亮：Wake Lock API，导航期间保持常亮，退出释放；页面回显自动重新获取
-import { store } from '../store'
-
-let sentinel = null
-let want = false
-let listening = false
-
-export function initWakeLock() {
-  store.wakeLock.supported = typeof navigator !== 'undefined' && 'wakeLock' in navigator
-  if (listening) return
-  listening = true
+// 屏幕常亮：Wake Lock API，导航期间保持常亮，退出释放；页面回显自动重新获取。
+// 状态存于实例 ctx（service 无模块级全局状态）。
+export function initWakeLock(svc) {
+  svc.state.wakeLock.supported = typeof navigator !== 'undefined' && 'wakeLock' in navigator
+  if (svc.ctx.wakeListening) return
+  svc.ctx.wakeListening = true
   document.addEventListener('visibilitychange', () => {
-    if (want && document.visibilityState === 'visible' && !sentinel) acquire()
+    if (svc.ctx.wakeWant && document.visibilityState === 'visible' && !svc.ctx.wakeSentinel) acquire(svc)
   })
 }
 
-async function acquire() {
-  if (!store.wakeLock.supported) {
-    store.wakeLock.active = false
+async function acquire(svc) {
+  if (!svc.state.wakeLock.supported) {
+    svc.state.wakeLock.active = false
     return
   }
   try {
-    sentinel = await navigator.wakeLock.request('screen')
-    store.wakeLock.active = true
-    sentinel.addEventListener('release', () => {
-      sentinel = null
-      store.wakeLock.active = false
+    svc.ctx.wakeSentinel = await navigator.wakeLock.request('screen')
+    svc.state.wakeLock.active = true
+    svc.ctx.wakeSentinel.addEventListener('release', () => {
+      svc.ctx.wakeSentinel = null
+      svc.state.wakeLock.active = false
       // 系统释放后若仍需要且页面可见，稍后重新获取
-      if (want && document.visibilityState === 'visible') setTimeout(acquire, 500)
+      if (svc.ctx.wakeWant && document.visibilityState === 'visible') setTimeout(() => acquire(svc), 500)
     })
   } catch {
-    sentinel = null
-    store.wakeLock.active = false
+    svc.ctx.wakeSentinel = null
+    svc.state.wakeLock.active = false
   }
 }
 
-export function setWakeWant(on) {
-  want = on
-  if (on) acquire()
-  else releaseWake()
+export function setWakeWant(svc, on) {
+  svc.ctx.wakeWant = on
+  if (on) acquire(svc)
+  else releaseWake(svc)
 }
 
-export function releaseWake() {
-  want = false
-  if (sentinel) {
+export function releaseWake(svc) {
+  svc.ctx.wakeWant = false
+  if (svc.ctx.wakeSentinel) {
     try {
-      sentinel.release()
+      svc.ctx.wakeSentinel.release()
     } catch {
       /* noop */
     }
-    sentinel = null
+    svc.ctx.wakeSentinel = null
   }
-  store.wakeLock.active = false
+  svc.state.wakeLock.active = false
 }

@@ -1,14 +1,15 @@
 <script setup>
+import { tt } from '../i18n.js'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { store } from '../store'
-import * as ctrl from 'petal-map-service'
+import ctrl from '../service.js'
 import UiIcon from './UiIcon.vue'
 import { fmtDistance } from 'petal-map-service/utils'
 
 const inputEl = ref(null)
 let debounceTimer = null
 
-const targetLabel = computed(() => (store.search.target === 'origin' ? '起点' : '终点'))
+const targetLabel = computed(() => (store.search.target === 'origin' ? tt('search.origin') : tt('search.dest')))
 
 function onInput(e) {
   const q = e.target.value
@@ -41,35 +42,35 @@ onBeforeUnmount(() => debounceTimer && clearTimeout(debounceTimer))
         class="search-input"
         type="search"
         enterkeyhint="search"
-        :placeholder="'搜索地点设置' + targetLabel"
+        :placeholder="tt('search.placeholder', { target: targetLabel })"
         :value="store.search.query"
         @input="onInput"
         @keyup.enter="onSubmit"
       />
-      <button v-if="store.search.query" class="search-close" title="清空" @click="clearQuery">
+      <button v-if="store.search.query" class="search-close" :title="tt('common.clear')" @click="clearQuery">
         <UiIcon name="close" />
       </button>
-      <button class="search-close" title="关闭" @click="ctrl.closeSearch()">
+      <button class="search-close" :title="tt('common.close')" @click="ctrl.closeSearch()">
         <UiIcon name="close" />
       </button>
     </div>
 
     <div class="search-target-bar">
-      <span>正在设置：<b>{{ targetLabel }}</b></span>
-      <button class="link-btn" @click="switchTarget">切换为{{ store.search.target === 'origin' ? '终点' : '起点' }}</button>
+      <span>{{ tt('search.setting') }}<b>{{ targetLabel }}</b></span>
+      <button class="link-btn" @click="switchTarget">{{ tt('search.switchTo', { target: store.search.target === 'origin' ? tt('search.dest') : tt('search.origin') }) }}</button>
     </div>
 
     <div class="search-list">
       <button class="search-row current-row" @click="ctrl.setCurrentAs(store.search.target)">
         <UiIcon name="locate" class="current-icon" />
-        <span class="search-name">当前位置</span>
-        <span class="search-addr">一键设为{{ targetLabel }}</span>
+        <span class="search-name">{{ tt('search.current') }}</span>
+        <span class="search-addr">{{ tt('search.oneClick', { target: targetLabel }) }}</span>
       </button>
 
-      <div v-if="store.search.searching" class="search-state">搜索中…</div>
-      <div v-else-if="store.search.error" class="search-state error">{{ store.search.error }}</div>
+      <div v-if="store.search.searching" class="search-state">{{ tt('search.searching') }}</div>
+      <div v-else-if="store.search.error" class="search-state error">{{ tt(store.search.error) }}</div>
       <div v-else-if="!store.search.results.length && store.search.query" class="search-state">
-        无结果，试试更详细的地址
+        {{ tt('search.noResult') }}
       </div>
       <button
         v-for="(r, i) in store.search.results"

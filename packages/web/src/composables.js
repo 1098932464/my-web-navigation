@@ -1,6 +1,6 @@
 // 组合式 API：vue 响应式 store 镜像 + service 纯 JS actions
 import { store } from './store.js'
-import * as service from 'petal-map-service'
+import service from './service.js'
 
 const { ctx, ...actions } = service
 

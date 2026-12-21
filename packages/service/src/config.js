@@ -61,3 +61,14 @@ export const POSITION = {
 
 // 地图航向过弯时间平滑常数（秒）
 export const MAP_HEADING_TAU = { turn: 0.06, straight: 0.12 }
+
+// createService 默认配置（可注入覆盖；无硬编码密钥）
+export const DEFAULT_CONFIG = {
+  apiKey: '',
+  locale: 'zh-CN',
+  thresholds: { offRoute: 50, signal: 50, speedLimit: 120 },
+  timeouts: { sdk: 30000, plan: 15000, search: 15000 },
+  snap: SNAP,
+  position: POSITION,
+  headingTau: MAP_HEADING_TAU
+}

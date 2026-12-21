@@ -20,3 +20,6 @@ packages/web/public/real-route.json
 .fb.png
 .home-*.png
 .e2e-*.png
+
+dist-iife
+

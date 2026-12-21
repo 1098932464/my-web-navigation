@@ -1,87 +1,85 @@
+import { t } from '../i18n.js'
 // 附近停车场（驾车接近终点推荐）：重置 / 打开 / 关闭 / 忽略、搜索、选为终点并继续导航。
-import { store, toast } from '../store'
 import { searchParking } from '../services/search'
 import { planRoute } from '../services/directions'
-import { speak } from '../services/speech'
 import { buildRoute } from '../utils/route'
 import { PARKING } from '../config'
-import { ctx } from './context'
 import { displayCoord, fromMapCoord } from './coord'
 import { originDisplay, selectRoute } from './planning'
 import { resetNaviTracking } from './navigation'
 
-export function resetParking() {
-  store.parking.available = false
-  store.parking.open = false
-  store.parking.loading = false
-  store.parking.fetched = false
-  store.parking.dismissed = false
-  store.parking.error = ''
-  store.parking.results = []
+export function resetParking(svc, ) {
+  svc.state.parking.available = false
+  svc.state.parking.open = false
+  svc.state.parking.loading = false
+  svc.state.parking.fetched = false
+  svc.state.parking.dismissed = false
+  svc.state.parking.error = ''
+  svc.state.parking.results = []
 }
 
-export function openParking() {
-  store.parking.open = true
-  if (!store.parking.fetched && !store.parking.loading) fetchParking()
+export function openParking(svc, ) {
+  svc.state.parking.open = true
+  if (!svc.state.parking.fetched && !svc.state.parking.loading) fetchParking(svc, )
 }
 
-export function closeParking() {
-  store.parking.open = false
+export function closeParking(svc, ) {
+  svc.state.parking.open = false
 }
 
-export function dismissParking() {
-  store.parking.dismissed = true
-  store.parking.available = false
-  store.parking.open = false
+export function dismissParking(svc, ) {
+  svc.state.parking.dismissed = true
+  svc.state.parking.available = false
+  svc.state.parking.open = false
 }
 
-export async function fetchParking() {
-  if (!store.destination) return
-  store.parking.loading = true
-  store.parking.error = ''
+export async function fetchParking(svc, ) {
+  if (!svc.state.destination) return
+  svc.state.parking.loading = true
+  svc.state.parking.error = ''
   try {
-    const list = await searchParking(displayCoord(store.destination), PARKING.radius)
-    store.parking.results = list
-    if (!list.length) store.parking.error = '附近未找到停车场，可直接导航到终点'
+    const list = await searchParking(displayCoord(svc, svc.state.destination), PARKING.radius)
+    svc.state.parking.results = list
+    if (!list.length) svc.state.parking.error = t('svc.parkingNone')
   } catch (e) {
-    store.parking.error = e.message || '停车场搜索失败'
-    store.parking.results = []
+    svc.state.parking.error = e.message || t('svc.parkingFail')
+    svc.state.parking.results = []
   } finally {
-    store.parking.loading = false
-    store.parking.fetched = true
+    svc.state.parking.loading = false
+    svc.state.parking.fetched = true
   }
 }
 
 // 点停车场：替换终点并重新规划、保持导航状态继续
-export async function pickParking(site) {
-  const c = fromMapCoord({ lat: site.lat, lng: site.lng })
-  store.destination = { lat: c.lat, lng: c.lng }
-  if (ctx.overlays) ctx.overlays.setEndpoints(originDisplay(), displayCoord(c))
-  store.parking.open = false
-  await continueWithNewDestination()
-  resetParking()
-  store.parking.dismissed = true
+export async function pickParking(svc, site) {
+  const c = fromMapCoord(svc, { lat: site.lat, lng: site.lng })
+  svc.state.destination = { lat: c.lat, lng: c.lng }
+  if (svc.ctx.overlays) svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, c))
+  svc.state.parking.open = false
+  await continueWithNewDestination(svc, )
+  resetParking(svc, )
+  svc.state.parking.dismissed = true
 }
 
-async function continueWithNewDestination() {
-  const origin = ctx.lastFix
-  if (!origin || !store.destination) return
+async function continueWithNewDestination(svc, ) {
+  const origin = svc.ctx.lastFix
+  if (!origin || !svc.state.destination) return
   try {
     const result = await planRoute({
-      origin: origin.mapCoord ? { lat: origin.lat, lng: origin.lng } : displayCoord(origin),
-      destination: displayCoord(store.destination),
-      mode: store.mode,
+      origin: origin.mapCoord ? { lat: origin.lat, lng: origin.lng } : displayCoord(svc, origin),
+      destination: displayCoord(svc, svc.state.destination),
+      mode: svc.state.mode,
       alternatives: false
     })
-    store.routes = result.routes.map((r, i) => buildRoute(r, i))
-    store.selectedRoute = 0
-    resetNaviTracking(store.routes[0])
-    ctx.overlays.drawRoutes(store.routes, 0, selectRoute, { onlySelected: true })
-    if (ctx.overlays) ctx.overlays.clearPassed()
-    ctx.lastPassedAt = 0
-    toast('已切换终点为停车场，继续导航', 'success')
-    speak('已切换终点为停车场，继续导航')
+    svc.state.routes = result.routes.map((r, i) => buildRoute(r, i))
+    svc.state.selectedRoute = 0
+    resetNaviTracking(svc, svc.state.routes[0])
+    svc.ctx.overlays.drawRoutes(svc.state.routes, 0, (i) => selectRoute(svc, i), { onlySelected: true })
+    if (svc.ctx.overlays) svc.ctx.overlays.clearPassed()
+    svc.ctx.lastPassedAt = 0
+    svc.emit('notify', { key: 'svc.parkingSwitch', type: 'success' })
+    svc.emit('announce', { key: 'svc.parkingSwitch', priority: true })
   } catch (e) {
-    toast(`切换终点失败：${e.message}`, 'error', 4000)
+    svc.emit('notify', { key: 'svc.parkingSwitchFail', params: { msg: e.message }, type: 'error', duration: 4000 })
   }
 }

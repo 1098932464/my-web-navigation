@@ -1,5 +1,6 @@
 // Vue 插件 + 免构建 mount：app.use(PetalNav, { key }) 或 PetalNav.mount(el, { key })
 import { createApp } from 'vue'
+import { setLocale } from 'petal-map-service'
 import cssText from './styles.css?inline'
 import PetalNavigation from './components/PetalNavigation.vue'
 import MapCanvas from './components/MapCanvas.vue'
@@ -20,6 +21,7 @@ function injectStyles() {
 
 export function install(app, options = {}) {
   if (typeof window !== 'undefined' && options.key) window.__HW_MAP_KEY__ = options.key
+  if (options.locale) setLocale(options.locale)
   injectStyles()
   app.component('PetalNavigation', PetalNavigation)
   if (options.registerAll) {

@@ -12,6 +12,9 @@ function normalizePoints(raw) {
     .map((p) => ({ lat: +p.lat, lng: +p.lng }))
 }
 
+import { t, getLocale } from '../i18n.js'
+import { PetalNavError, ERROR_CODES } from '../infra.js'
+
 // 将 SDK 返回的 Route 规范化为导航用模型
 export function buildRoute(raw, index = 0) {
   const points = []
@@ -62,7 +65,7 @@ export function buildRoute(raw, index = 0) {
     if (ov.length >= 2) points.push(...ov)
   }
   if (points.length < 2) {
-    throw new Error('路线数据缺少坐标点')
+    throw new PetalNavError(ERROR_CODES.NO_ROUTE_DATA, 'plan.noCoords')
   }
 
   const cum = [0]
@@ -104,29 +107,17 @@ export function buildRoute(raw, index = 0) {
   }
 }
 
-// 转向动作 -> 中文播报文本
-const ACTION_TEXT = {
-  TURN_LEFT: '左转',
-  TURN_RIGHT: '右转',
-  TURN_SLIGHT_LEFT: '向左前方行驶',
-  TURN_SLIGHT_RIGHT: '向右前方行驶',
-  TURN_SHARP_LEFT: '向左后方行驶',
-  TURN_SHARP_RIGHT: '向右后方行驶',
-  UTURN_LEFT: '左转掉头',
-  UTURN_RIGHT: '右转掉头',
-  STRAIGHT: '直行',
-  RAMP_LEFT: '靠左进入匝道',
-  RAMP_RIGHT: '靠右进入匝道',
-  MERGE: '并入主路',
-  FORK_LEFT: '靠左行驶',
-  FORK_RIGHT: '靠右行驶',
-  ROUNDABOUT_LEFT: '从环岛左侧出口驶出',
-  ROUNDABOUT_RIGHT: '从环岛右侧出口驶出',
-  ARRIVE: '到达目的地'
-}
+// 转向动作键集（文案走 i18n act.*）
+const ACTIONS = [
+  'TURN_LEFT', 'TURN_RIGHT', 'TURN_SLIGHT_LEFT', 'TURN_SLIGHT_RIGHT',
+  'TURN_SHARP_LEFT', 'TURN_SHARP_RIGHT', 'UTURN_LEFT', 'UTURN_RIGHT',
+  'STRAIGHT', 'RAMP_LEFT', 'RAMP_RIGHT', 'MERGE', 'FORK_LEFT', 'FORK_RIGHT',
+  'ROUNDABOUT_LEFT', 'ROUNDABOUT_RIGHT', 'ARRIVE'
+]
 
 export function actionText(action) {
-  return ACTION_TEXT[action] || '继续行驶'
+  const s = t('act.' + action)
+  return s === 'act.' + action ? t('act.default') : s
 }
 
 // 真实 SDK/REST 返回的 action 为小写连字符（turn-left / turn-slight-right / straight / end …），
@@ -136,14 +127,17 @@ export function normalizeAction(a) {
   const k = String(a).trim().replace(/-/g, '_').toUpperCase()
   if (k === 'END' || k === 'ARRIVE') return 'ARRIVE'
   if (k === 'WAYPOINT' || k === 'CONTINUE') return 'STRAIGHT'
-  return ACTION_TEXT[k] ? k : 'STRAIGHT'
+  return ACTIONS.includes(k) ? k : 'STRAIGHT'
 }
 
-// instruction 可能为英文或空；无中文时用动作+路名生成中文兜底文案
+// instruction 随 locale：中文环境保留中文指令，英文环境保留英文指令；否则用动作+路名兜底
 export function chineseInstruction(raw, action, roadName) {
-  // 仅当指令以中文开头且含中文时保留；英文开头（含中英混合）重新生成中文
-  if (raw && /[一-鿿]/.test(raw) && !/^[A-Za-z]/.test(raw.trim())) return raw
-  if (action === 'ARRIVE') return '到达目的地'
-  const t = actionText(action)
-  return roadName ? `${t} · ${roadName}` : t
+  const isZh = /^zh/i.test(getLocale())
+  if (raw) {
+    if (isZh && /[一-鿿]/.test(raw) && !/^[A-Za-z]/.test(raw.trim())) return raw
+    if (!isZh && /^[A-Za-z]/.test(raw.trim())) return raw
+  }
+  if (action === 'ARRIVE') return t('act.ARRIVE')
+  const act = actionText(action)
+  return roadName ? `${act} · ${roadName}` : act
 }
