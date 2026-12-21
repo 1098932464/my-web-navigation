@@ -17,3 +17,8 @@ public/real-route.json
 .base-*.png
 .gyro-*.png
 .fb.png
+
+# self-test / debug screenshots
+/.e2e-*.png
+/.home-*.png
+
