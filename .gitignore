@@ -5,10 +5,10 @@ lib
 .DS_Store
 
 # 私密 / 本地资产（勿提交）
-public/key.js
+packages/web/public/key.js
+packages/web/public/real-route.json
 1.html
 .docs/
-public/real-route.json
 *.local.js
 .tmp-*
 .probe-*
@@ -18,12 +18,5 @@ public/real-route.json
 .base-*.png
 .gyro-*.png
 .fb.png
-
-# self-test / debug screenshots
-/.e2e-*.png
-/.home-*.png
-
-
-# lib build output
-/lib/
-
+.home-*.png
+.e2e-*.png

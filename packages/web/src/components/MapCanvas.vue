@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import * as ctrl from '../../core/actions'
+import * as ctrl from 'petal-map-service'
 
 const el = ref(null)
 onMounted(() => ctrl.initMap(el.value))

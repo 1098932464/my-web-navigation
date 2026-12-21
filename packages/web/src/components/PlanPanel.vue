@@ -1,8 +1,8 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { store } from '../../core/store'
-import * as ctrl from '../../core/actions'
-import { MODES } from '../../core/config'
+import { store } from '../store'
+import * as ctrl from 'petal-map-service'
+import { MODES } from 'petal-map-service'
 import UiIcon from './UiIcon.vue'
 
 const collapsed = ref(false)

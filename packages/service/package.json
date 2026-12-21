@@ -1,0 +1,42 @@
+{
+  "name": "petal-map-service",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "花瓣地图纯 JS 服务层：SDK 加载/路径规划/地点搜索/定位/覆盖物/导航编排，零框架依赖",
+  "license": "MIT",
+  "keywords": ["petal-maps", "huawei", "navigation", "geolocation", "pure-js"],
+  "main": "./lib/index.js",
+  "module": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./store": "./lib/store.js",
+    "./config": "./lib/config.js",
+    "./actions": "./lib/actions.js",
+    "./utils": "./lib/utils/index.js",
+    "./map": "./lib/domain/map.js",
+    "./navigation": "./lib/domain/navigation.js",
+    "./location": "./lib/domain/location.js",
+    "./search": "./lib/domain/search.js",
+    "./planning": "./lib/domain/planning.js",
+    "./signal": "./lib/domain/signal.js",
+    "./settings": "./lib/domain/settings.js",
+    "./parking": "./lib/domain/parking.js",
+    "./directions": "./lib/services/directions.js",
+    "./search-service": "./lib/services/search.js",
+    "./hwmap": "./lib/services/hwmap.js",
+    "./geolocation": "./lib/services/geolocation.js",
+    "./speech": "./lib/services/speech.js",
+    "./wakelock": "./lib/services/wakelock.js",
+    "./overlays": "./lib/services/overlays.js",
+    "./services": "./lib/services/index.js",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": ["lib"],
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

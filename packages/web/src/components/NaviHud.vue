@@ -1,10 +1,10 @@
 <script setup>
 import { computed } from 'vue'
-import { store } from '../../core/store'
-import * as ctrl from '../../core/actions'
+import { store } from '../store'
+import * as ctrl from 'petal-map-service'
 import ManeuverIcon from './ManeuverIcon.vue'
 import UiIcon from './UiIcon.vue'
-import { fmtDistance, fmtDuration } from '../../core/utils/format'
+import { fmtDistance, fmtDuration } from 'petal-map-service/utils'
 
 const route = computed(() => store.routes[store.selectedRoute])
 const kmh = computed(() => Math.round((store.navi.speed || 0) * 3.6))

@@ -1,5 +1,5 @@
 <script setup>
-import { store } from '../../core/store'
+import { store } from '../store'
 </script>
 
 <template>

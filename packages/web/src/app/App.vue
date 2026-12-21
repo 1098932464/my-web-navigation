@@ -1,16 +1,16 @@
 <script setup>
 import { defineAsyncComponent } from 'vue'
-import { store } from '../core/store'
-import * as ctrl from '../core/actions'
-import MapCanvas from '../ui/components/MapCanvas.vue'
-import PlanPanel from '../ui/components/PlanPanel.vue'
-import ToastHost from '../ui/components/ToastHost.vue'
+import { store } from '../store'
+import * as ctrl from 'petal-map-service'
+import MapCanvas from '../components/MapCanvas.vue'
+import PlanPanel from '../components/PlanPanel.vue'
+import ToastHost from '../components/ToastHost.vue'
 
 // 首屏非必需面板异步加载，精简首屏 payload
-const RouteSheet = defineAsyncComponent(() => import('../ui/components/RouteSheet.vue'))
-const NaviHud = defineAsyncComponent(() => import('../ui/components/NaviHud.vue'))
-const ArriveCard = defineAsyncComponent(() => import('../ui/components/ArriveCard.vue'))
-const SearchResults = defineAsyncComponent(() => import('../ui/components/SearchResults.vue'))
+const RouteSheet = defineAsyncComponent(() => import('../components/RouteSheet.vue'))
+const NaviHud = defineAsyncComponent(() => import('../components/NaviHud.vue'))
+const ArriveCard = defineAsyncComponent(() => import('../components/ArriveCard.vue'))
+const SearchResults = defineAsyncComponent(() => import('../components/SearchResults.vue'))
 </script>
 
 <template>

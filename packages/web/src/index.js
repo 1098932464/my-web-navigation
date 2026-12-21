@@ -1,4 +1,4 @@
-// ui 桶导出：组件逐个按需导出（不全局注册）+ 组合式 API + 样式
+// petal-map-web 库入口：组件按需 + composables + 样式
 import './styles.css'
 export { default as MapCanvas } from './components/MapCanvas.vue'
 export { default as PlanPanel } from './components/PlanPanel.vue'
@@ -9,3 +9,4 @@ export { default as ToastHost } from './components/ToastHost.vue'
 export { default as ManeuverIcon } from './components/ManeuverIcon.vue'
 export { default as UiIcon } from './components/UiIcon.vue'
 export * from './composables.js'
+export { store } from './store.js'

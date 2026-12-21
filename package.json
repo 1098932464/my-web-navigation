@@ -1,77 +1,21 @@
 {
   "name": "petal-map-navi",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
-  "description": "移动端花瓣地图导航 Web 应用（Vue3 + Vite + H5 Geolocation + 华为路径规划 API）",
+  "description": "花瓣地图移动端导航 monorepo：petal-map-service（纯 JS 逻辑）+ petal-map-web（Vue 组件/demo）",
   "license": "MIT",
-  "keywords": [
-    "petal-maps",
-    "huawei",
-    "navigation",
-    "vue3",
-    "vite",
-    "geolocation",
-    "mobile"
-  ],
-  "engines": {
-    "node": ">=18"
-  },
-  "main": "./lib/index.js",
-  "module": "./lib/index.js",
-  "exports": {
-    ".": "./lib/index.js",
-    "./core": "./lib/core/index.js",
-    "./map": "./lib/core/domain/map.js",
-    "./navigation": "./lib/core/domain/navigation.js",
-    "./location": "./lib/core/domain/location.js",
-    "./search": "./lib/core/domain/search.js",
-    "./planning": "./lib/core/domain/planning.js",
-    "./signal": "./lib/core/domain/signal.js",
-    "./settings": "./lib/core/domain/settings.js",
-    "./parking": "./lib/core/domain/parking.js",
-    "./utils": "./lib/core/utils/index.js",
-    "./directions": "./lib/core/services/directions.js",
-    "./services": "./lib/core/services/index.js",
-    "./hwmap": "./lib/core/services/hwmap.js",
-    "./geolocation": "./lib/core/services/geolocation.js",
-    "./speech": "./lib/core/services/speech.js",
-    "./wakelock": "./lib/core/services/wakelock.js",
-    "./overlays": "./lib/core/services/overlays.js",
-    "./search-service": "./lib/core/services/search.js",
-    "./components/MapCanvas": "./lib/ui/components/MapCanvas.js",
-    "./components/PlanPanel": "./lib/ui/components/PlanPanel.js",
-    "./components/RouteSheet": "./lib/ui/components/RouteSheet.js",
-    "./components/NaviHud": "./lib/ui/components/NaviHud.js",
-    "./components/ArriveCard": "./lib/ui/components/ArriveCard.js",
-    "./components/ToastHost": "./lib/ui/components/ToastHost.js",
-    "./components/ManeuverIcon": "./lib/ui/components/ManeuverIcon.js",
-    "./components/UiIcon": "./lib/ui/components/UiIcon.js",
-    "./components": "./lib/ui/index.js",
-    "./composables": "./lib/ui/composables.js",
-    "./styles.css": "./lib/index.css",
-    "./package.json": "./package.json"
-  },
-  "sideEffects": [
-    "**/*.css"
-  ],
-  "files": [
-    "lib",
-    "README.md",
-    "LICENSE"
-  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "build:lib": "vite build --config vite.lib.config.js",
-    "preview": "vite preview",
+    "dev": "pnpm --filter petal-map-web dev",
+    "build:service": "pnpm --filter petal-map-service build",
+    "build:web": "pnpm --filter petal-map-web build",
+    "build:web:lib": "pnpm --filter petal-map-web build:lib",
+    "build": "pnpm build:service && pnpm build:web",
+    "preview": "pnpm --filter petal-map-web preview",
+    "e2e": "node scripts/e2e.mjs",
     "test:e2e": "node scripts/e2e.mjs"
   },
-  "dependencies": {
-    "vue": "^3.5.13"
-  },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.0",
-    "puppeteer-core": "^26.3.0",
-    "vite": "^7.0.0"
+    "puppeteer-core": "^26.3.0"
   }
 }

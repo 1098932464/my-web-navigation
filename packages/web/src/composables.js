@@ -1,7 +1,8 @@
-// 组合式 API：供不使用内置组件的使用方直接驱动 core 逻辑
-import { store } from '../core/store/index.js'
-import { ctx } from '../core/domain/context.js'
-import * as actions from '../core/actions.js'
+// 组合式 API：vue 响应式 store 镜像 + service 纯 JS actions
+import { store } from './store.js'
+import * as service from 'petal-map-service'
+
+const { ctx, ...actions } = service
 
 export function usePetalMap() {
   return { store, ctx, actions }
