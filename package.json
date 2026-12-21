@@ -16,9 +16,37 @@
   "engines": {
     "node": ">=18"
   },
+  "main": "./lib/index.js",
+  "module": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./core": "./lib/core/index.js",
+    "./map": "./lib/core/domain/map.js",
+    "./navigation": "./lib/core/domain/navigation.js",
+    "./location": "./lib/core/domain/location.js",
+    "./search": "./lib/core/domain/search.js",
+    "./planning": "./lib/core/domain/planning.js",
+    "./signal": "./lib/core/domain/signal.js",
+    "./settings": "./lib/core/domain/settings.js",
+    "./parking": "./lib/core/domain/parking.js",
+    "./utils": "./lib/core/utils/index.js",
+    "./components": "./lib/ui/index.js",
+    "./composables": "./lib/ui/composables.js",
+    "./styles.css": "./lib/index.css",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:lib": "vite build --config vite.lib.config.js",
     "preview": "vite preview",
     "test:e2e": "node scripts/e2e.mjs"
   },

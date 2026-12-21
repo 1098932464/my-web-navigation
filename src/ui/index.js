@@ -1,0 +1,11 @@
+// ui 桶导出：组件逐个按需导出（不全局注册）+ 组合式 API + 样式
+import './styles.css'
+export { default as MapCanvas } from './components/MapCanvas.vue'
+export { default as PlanPanel } from './components/PlanPanel.vue'
+export { default as RouteSheet } from './components/RouteSheet.vue'
+export { default as NaviHud } from './components/NaviHud.vue'
+export { default as ArriveCard } from './components/ArriveCard.vue'
+export { default as ToastHost } from './components/ToastHost.vue'
+export { default as ManeuverIcon } from './components/ManeuverIcon.vue'
+export { default as UiIcon } from './components/UiIcon.vue'
+export * from './composables.js'

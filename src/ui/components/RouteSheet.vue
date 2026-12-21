@@ -1,8 +1,8 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { store } from '../store'
-import * as ctrl from '../controller'
-import { MODES } from '../config'
+import { store } from '../../core/store'
+import * as ctrl from '../../core/actions'
+import { MODES } from '../../core/config'
 import UiIcon from './UiIcon.vue'
 
 // 默认收起，只露摘要栏，把地图空间还给用户；点开展开看全部方案

@@ -1,9 +1,9 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { store } from '../store'
-import * as ctrl from '../controller'
+import { store } from '../../core/store'
+import * as ctrl from '../../core/actions'
 import UiIcon from './UiIcon.vue'
-import { fmtDistance } from '../utils/format'
+import { fmtDistance } from '../../core/utils/format'
 
 const inputEl = ref(null)
 let debounceTimer = null

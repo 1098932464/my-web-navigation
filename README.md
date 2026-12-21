@@ -50,13 +50,16 @@ H5 定位仅在 **HTTPS 或 localhost** 可用。手机局域网调试请改用 
 
 ```
 src/
-  config.js            # 常量/阈值（key 仅占位符，真实 key 走 public/key.js）
-  store/index.js       # reactive 全局状态 + toast
-  controller.js        # 薄 facade：聚合 domain 导出供组件调用
-  domain/              # 领域编排：context/coord/map/location/navigation/planning/search/parking/signal/settings
-  services/            # SDK/外部 API 封装：hwmap/geolocation/directions/search/speech/wakelock/overlays
-  utils/               # 纯函数：geo/route/format/kalman
-  components/          # 纯展示组件（只读 store + 调薄 action）
+  core/                # 纯逻辑层（不依赖 Vue 渲染）
+    config.js          # 常量/阈值（key 仅占位符，真实 key 走 public/key.js）
+    store/             # reactive 状态 + toast
+    actions.js         # 薄 facade：聚合 domain 导出
+    domain/            # 领域编排：context/coord/map/location/navigation/planning/search/parking/signal/settings
+    services/          # SDK/外部 API 封装：hwmap/geolocation/directions/search/speech/wakelock/overlays
+    utils/             # 纯函数：geo/route/format/kalman
+  ui/                  # Vue 组件层（逐个按需导出，不全局注册）+ composables + styles.css
+  app/                 # demo 入口（main.js / App.vue）
+  index.js             # 库根入口（core + ui）
 public/
   key.example.js       # key 示例（可提交）
   key.js               # 本地真实 key（gitignore）
@@ -64,6 +67,31 @@ public/
   sdk-probe.html       # 开发探针：SDK 旋转/手势约定验证
   nav-probe.html       # 开发探针：真实路线转弯逐帧验证（需本地 real-route.json）
 ```
+
+## 按需引入（库模式）
+
+`pnpm build:lib` 产出 ESM `lib/`（`preserveModules` 保留模块结构，`vue` 为 external），支持子路径按需引入：
+
+```js
+// 只要地图初始化 / 导航 / 定位 / 搜索逻辑（不引组件）
+import { initMap } from 'petal-map-navi/map'
+import { startNavi, stopNavi } from 'petal-map-navi/navigation'
+import { refreshLocation, startWatch } from 'petal-map-navi/location'
+import { openSearch, doSearch } from 'petal-map-navi/search'
+import { haversine, tangentSmooth } from 'petal-map-navi/utils'
+
+// 组合式 API（不用内置组件时直接驱动 core）
+import { useNavigation, useSearch } from 'petal-map-navi/composables'
+
+// 按需引组件 + 样式
+import { NaviHud, MapCanvas } from 'petal-map-navi/components'
+import 'petal-map-navi/styles.css'
+
+// 或全量
+import * as petal from 'petal-map-navi'
+```
+
+core 为纯逻辑（store 用 Vue reactivity，但不依赖渲染）；ui 组件只读 store + 调薄 action，props/emits 清晰、不全局注册；app 为 demo。`sideEffects` 仅声明 CSS。
 
 ## 已知限制
 

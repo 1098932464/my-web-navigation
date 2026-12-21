@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import { store } from '../store'
-import * as ctrl from '../controller'
+import { store } from '../../core/store'
+import * as ctrl from '../../core/actions'
 
 const route = computed(() => store.routes[store.selectedRoute])
 </script>

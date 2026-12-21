@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import * as ctrl from '../controller'
+import * as ctrl from '../../core/actions'
 
 const el = ref(null)
 onMounted(() => ctrl.initMap(el.value))

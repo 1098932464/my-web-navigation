@@ -1,8 +1,8 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { store } from '../store'
-import * as ctrl from '../controller'
-import { MODES } from '../config'
+import { store } from '../../core/store'
+import * as ctrl from '../../core/actions'
+import { MODES } from '../../core/config'
 import UiIcon from './UiIcon.vue'
 
 const collapsed = ref(false)
