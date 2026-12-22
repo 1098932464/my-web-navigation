@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>overlays</title>
+<style>html,body,#map{height:100%;margin:0}</style>
+<script src="../packages/web/public/key.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/hwmap":"../packages/service/lib/services/hwmap.js","petal-map-service/overlays":"../packages/service/lib/services/overlays.js"}}</script>
+</head><body><div id="map"></div>
+<script type="module">
+import { loadHWMapSdk, createMap } from 'petal-map-service/hwmap'
+import { Overlays } from 'petal-map-service/overlays'
+await loadHWMapSdk({ apiKey: window.__HW_MAP_KEY__ })
+const map = createMap(document.getElementById('map'), { lat: 31.8225, lng: 117.2235 }, 'raster')
+const ov = new Overlays(map)
+const route = { points: [{ lat: 31.82, lng: 117.22 }, { lat: 31.825, lng: 117.22 }, { lat: 31.825, lng: 117.227 }] }
+ov.setEndpoints({ lat: 31.82, lng: 117.22 }, { lat: 31.825, lng: 117.227 })
+ov.drawRoutes([route], 0, () => {})
+ov.setLocation({ lat: 31.8225, lng: 117.22 }, true, 0)
+window.__ready = true
+</script></body></html>

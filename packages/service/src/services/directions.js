@@ -12,6 +12,13 @@ const STATUS_TEXT = {
   7: 'dir.busy'
 }
 
+/**
+ * 花瓣路径规划（纯请求）。
+ * @param {Object} req {origin,destination,mode,alternatives}
+ * @param {Object} [opts] {signal} AbortSignal
+ * @returns {Promise<Object>} SDK 原始 DirectionsResult
+ * @throws {PetalNavError} SDK_NOT_READY/PLAN_TIMEOUT/PLAN_FAILED/ABORTED
+ */
 export function planRoute({ origin, destination, mode, alternatives = false }, { signal } = {}) {
   return new Promise((resolve, reject) => {
     const unlink = linkAbort(signal, reject)

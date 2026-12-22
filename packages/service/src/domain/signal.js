@@ -2,11 +2,19 @@ import { t } from '../i18n.js'
 // 卫星信号弱判定（accuracy 阈值 + 更新间隔/错误码，防抖）与信号阈值设置。
 import { SIGNAL } from '../config'
 
+/**
+ * 启动信号弱判定轮询。
+ * @param {ServiceInstance} svc
+ */
 export function startSignalTimer(svc, ) {
   if (svc.ctx.signalTimer != null) return
   svc.ctx.signalTimer = setInterval(() => evaluateSignal(svc), SIGNAL.tickMs)
 }
 
+/**
+ * 停止轮询。
+ * @param {ServiceInstance} svc
+ */
 export function clearSignalTimer(svc, ) {
   if (svc.ctx.signalTimer != null) {
     clearInterval(svc.ctx.signalTimer)
@@ -14,6 +22,10 @@ export function clearSignalTimer(svc, ) {
   }
 }
 
+/**
+ * 重置信号状态。
+ * @param {ServiceInstance} svc
+ */
 export function resetSignal(svc, ) {
   svc.ctx.sigBad = 0
   svc.ctx.sigGood = 0
@@ -25,6 +37,10 @@ export function resetSignal(svc, ) {
   svc.state.signal.accuracy = null
 }
 
+/**
+ * 判定信号弱（精度/间隔/错误码防抖）；弱时发 notify 最后已知位置。
+ * @param {ServiceInstance} svc
+ */
 export function evaluateSignal(svc, ) {
   // 模拟导航或非持续定位时不做信号判定
   if (svc.state.navi.simulate || !svc.state.watching) {
@@ -62,6 +78,11 @@ export function evaluateSignal(svc, ) {
   }
 }
 
+/**
+ * 信号弱精度阈值米。
+ * @param {ServiceInstance} svc
+ * @param {number} v
+ */
 export function setSignalThreshold(svc, v) {
   svc.state.settings.signalThreshold = v
   evaluateSignal(svc, )

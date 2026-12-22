@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>map-render</title>
+<style>html,body,#map{height:100%;margin:0}</style>
+<script src="../packages/web/public/key.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/hwmap":"../packages/service/lib/services/hwmap.js"}}</script>
+</head><body><div id="map"></div>
+<script type="module">
+import { loadHWMapSdk, createMap } from 'petal-map-service/hwmap'
+const sdk = await loadHWMapSdk({ apiKey: window.__HW_MAP_KEY__ })
+createMap(document.getElementById('map'), { lat: 31.8206, lng: 117.2272 }, 'raster')
+window.__ready = true
+</script></body></html>

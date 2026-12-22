@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>search</title>
+<script src="../packages/web/public/key.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/search-service":"../packages/service/lib/services/search.js","petal-map-service/hwmap":"../packages/service/lib/services/hwmap.js"}}</script>
+</head><body style="font:14px sans-serif;margin:16px">
+<h3>仅地点搜索</h3>
+<input id="q" value="合肥南站"> <button id="go">搜索</button>
+<ul id="list"></ul>
+<script type="module">
+import { search } from 'petal-map-service/search-service'
+import { loadHWMapSdk } from 'petal-map-service/hwmap'
+await loadHWMapSdk({ apiKey: window.__HW_MAP_KEY__ })
+document.getElementById('go').onclick = async () => {
+  const list = await search(document.getElementById('q').value)
+  document.getElementById('list').innerHTML = list.map((s) => `<li>${s.name} · ${s.address}</li>`).join('') || '<li>无结果</li>'
+  window.__ready = true
+}
+window.__ready = true
+</script></body></html>

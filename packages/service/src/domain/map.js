@@ -12,6 +12,12 @@ import { stopSimulation } from './navigation'
 let vectorFallbackBound = false
 let vectorFallbackDone = false
 
+/**
+ * 加载 SDK 并建图/绑定手势/启动定位；失败置 sdkState=error。
+ * @param {ServiceInstance} svc
+ * @param {HTMLElement} div 容器
+ * @returns {Promise<void>}
+ */
 export async function initMap(svc, div) {
   if (div) svc.ctx.mapDiv = div
   if (!svc.ctx.mapDiv) return
@@ -48,6 +54,10 @@ export async function initMap(svc, div) {
   }
 }
 
+/**
+ * 重试初始化。
+ * @param {ServiceInstance} svc
+ */
 export function retryInit(svc, ) {
   initMap(svc, svc.ctx.mapDiv)
 }
@@ -131,6 +141,11 @@ function rebuildMap(svc, ) {
   if (isHeadingUp(svc, )) svc.ctx.map.setHeading(mapTargetHeading(svc, ))
 }
 
+/**
+ * 切换矢量/栅格（重建地图并恢复覆盖物）。
+ * @param {ServiceInstance} svc
+ * @param {string} v vector|raster
+ */
 export function setMapSource(svc, v) {
   if (svc.state.settings.mapSource === v) return
   svc.state.settings.mapSource = v
@@ -139,6 +154,10 @@ export function setMapSource(svc, v) {
 }
 
 // ---- 生命周期 ----
+/**
+ * 释放 watch/模拟/语音/常亮/覆盖物/地图实例。
+ * @param {ServiceInstance} svc
+ */
 export function dispose(svc, ) {
   stopSimulation(svc, )
   stopWatch(svc, )

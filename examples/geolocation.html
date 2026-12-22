@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>geolocation</title>
+<script type="importmap">{"imports":{"petal-map-service/geolocation":"../packages/service/lib/services/geolocation.js"}}</script>
+</head><body style="font:14px sans-serif;margin:16px">
+<h3>仅 H5 定位</h3>
+<button id="once">单次定位</button> <button id="watch">持续 watch</button> <button id="stop">停止</button>
+<pre id="out"></pre>
+<script type="module">
+import { getCurrentPosition, startWatch, stopWatch } from 'petal-map-service/geolocation'
+const out = document.getElementById('out')
+let id = null
+document.getElementById('once').onclick = () => getCurrentPosition().then((f) => { out.textContent = JSON.stringify(f) }).catch((e) => { out.textContent = e.code + ' ' + e.messageKey })
+document.getElementById('watch').onclick = () => { id = startWatch((f) => { out.textContent = JSON.stringify(f) }, (e) => { out.textContent = e.code + ' ' + e.messageKey }) }
+document.getElementById('stop').onclick = () => stopWatch(id)
+window.__ready = true
+</script></body></html>

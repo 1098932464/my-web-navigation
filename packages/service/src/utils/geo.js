@@ -6,6 +6,12 @@ export const toRad = (d) => (d * PI) / 180
 export const toDeg = (r) => (r * 180) / PI
 
 // 两点球面距离（米）
+/**
+ * 球面距离米。
+ * @param {LatLng} a
+ * @param {LatLng} b
+ * @returns {number}
+ */
 export function haversine(a, b) {
   const dLat = toRad(b.lat - a.lat)
   const dLng = toRad(b.lng - a.lng)
@@ -16,6 +22,12 @@ export function haversine(a, b) {
 }
 
 // a -> b 的方位角（0-360，正北为 0）
+/**
+ * 方位角 0-360 正北为 0。
+ * @param {LatLng} a
+ * @param {LatLng} b
+ * @returns {number}
+ */
 export function bearing(a, b) {
   const φ1 = toRad(a.lat)
   const φ2 = toRad(b.lat)
@@ -50,6 +62,15 @@ function projectSegment(p, a, b) {
 // points: Array<LatLng>，cum: 累计距离数组。
 // hint: 上一次匹配段索引；给定时优先局部窗口扫描（防平行辅路/自交路线吸错段），
 // 局部结果过远(>150m)才回退全局扫描。
+/**
+ * 折线最近点（hint 局部窗口防吸错段）。
+ * @param {LatLng} pos
+ * @param {LatLng[]} points
+ * @param {number[]} cum
+ * @param {number} [hint]
+ * @param {number} [windowSeg=60]
+ * @returns {{dist,index,t,progress}}
+ */
 export function nearestOnRoute(pos, points, cum, hint = null, windowSeg = 60) {
   if (!points || points.length < 2) return { dist: Infinity, index: 0, t: 0, progress: 0 }
   const p = toLocalMeters(pos, pos.lat)
@@ -73,6 +94,13 @@ export function nearestOnRoute(pos, points, cum, hint = null, windowSeg = 60) {
 }
 
 // 按累计里程取路线上的插值点
+/**
+ * 按累计距离取折线点。
+ * @param {LatLng[]} points
+ * @param {number[]} cum
+ * @param {number} s
+ * @returns {LatLng}
+ */
 export function pointAtProgress(points, cum, s) {
   const total = cum[cum.length - 1]
   if (s <= 0) return { ...points[0] }
@@ -93,6 +121,13 @@ export function pointAtProgress(points, cum, s) {
 }
 
 // 从 p 沿方位角 brg 前进 dist 米后的坐标
+/**
+ * 沿方位偏移 dist 米。
+ * @param {LatLng} p
+ * @param {number} brg
+ * @param {number} dist
+ * @returns {LatLng}
+ */
 export function offsetPoint(p, brg, dist) {
   const δ = dist / R
   const θ = toRad(brg)
@@ -105,6 +140,13 @@ export function offsetPoint(p, brg, dist) {
 }
 
 // 路线在里程 s 处的切线方向（所在段方位），用于导航吸附航向主来源
+/**
+ * 进度处切线方位。
+ * @param {LatLng[]} points
+ * @param {number[]} cum
+ * @param {number} s
+ * @returns {number|null}
+ */
 export function tangentAtProgress(points, cum, s) {
   if (!points || points.length < 2) return null
   const total = cum[cum.length - 1]
@@ -120,6 +162,14 @@ export function tangentAtProgress(points, cum, s) {
 }
 
 // 顶点窗口内对转入/转出切线按 progress 插值，避免路口地图旋转跳变
+/**
+ * 顶点窗口插值切线（过弯平滑）。
+ * @param {LatLng[]} points
+ * @param {number[]} cum
+ * @param {number} s
+ * @param {number} [win=12]
+ * @returns {number|null}
+ */
 export function tangentSmooth(points, cum, s, win = 12) {
   if (!points || points.length < 2) return null
   const total = cum[cum.length - 1]
@@ -146,17 +196,37 @@ export function tangentSmooth(points, cum, s, win = 12) {
 }
 
 // 局部平面米制坐标（等距圆柱近似，相对参考点），用于卡尔曼滤波
+/**
+ * 等距圆柱投影局部米制。
+ * @param {LatLng} p
+ * @param {LatLng} ref
+ * @returns {{x,y}}
+ */
 export function toLocalXY(p, ref) {
   const k = Math.cos(toRad(ref.lat))
   return { x: toRad(p.lng - ref.lng) * R * k, y: toRad(p.lat - ref.lat) * R }
 }
 
+/**
+ * 局部米制反投影。
+ * @param {number} x
+ * @param {number} y
+ * @param {LatLng} ref
+ * @returns {LatLng}
+ */
 export function fromLocalXY(x, y, ref) {
   const k = Math.cos(toRad(ref.lat))
   return { lat: ref.lat + toDeg(y / R), lng: ref.lng + toDeg(x / (R * k)) }
 }
 
 // 角度插值（走最短弧）
+/**
+ * 角度插值（跨 0/360 最短路径）。
+ * @param {number} a
+ * @param {number} b
+ * @param {number} t
+ * @returns {number}
+ */
 export function lerpAngle(a, b, t) {
   const d = ((b - a + 540) % 360) - 180
   return (a + d * t + 360) % 360
@@ -170,6 +240,12 @@ function outOfChina(lng, lat) {
   return lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271
 }
 
+/**
+ * 是否国内（GCJ-02 判定）。
+ * @param {number} lng
+ * @param {number} lat
+ * @returns {boolean}
+ */
 export function isInChina(lng, lat) {
   return !outOfChina(lng, lat)
 }
@@ -190,6 +266,11 @@ function transformLng(x, y) {
   return ret
 }
 
+/**
+ * WGS-84→GCJ-02。
+ * @param {LatLng} p
+ * @returns {LatLng}
+ */
 export function wgs84ToGcj02(p) {
   if (outOfChina(p.lng, p.lat)) return { lat: p.lat, lng: p.lng }
   let dLat = transformLat(p.lng - 105, p.lat - 35)
@@ -203,6 +284,11 @@ export function wgs84ToGcj02(p) {
   return { lat: p.lat + dLat, lng: p.lng + dLng }
 }
 
+/**
+ * GCJ-02→WGS-84。
+ * @param {LatLng} p
+ * @returns {LatLng}
+ */
 export function gcj02ToWgs84(p) {
   if (outOfChina(p.lng, p.lat)) return { lat: p.lat, lng: p.lng }
   const g = wgs84ToGcj02(p)

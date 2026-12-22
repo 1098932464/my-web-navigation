@@ -16,6 +16,13 @@ import { t, getLocale } from '../i18n.js'
 import { PetalNavError, ERROR_CODES } from '../infra.js'
 
 // 将 SDK 返回的 Route 规范化为导航用模型
+/**
+ * SDK Route 规范化为导航模型。
+ * @param {Object} raw SDK route
+ * @param {number} [index=0]
+ * @returns {Object} {points,cum,steps,totalDistance,totalDuration,...}
+ * @throws {PetalNavError} NO_ROUTE_DATA 缺坐标
+ */
 export function buildRoute(raw, index = 0) {
   const points = []
   const steps = []
@@ -115,6 +122,11 @@ const ACTIONS = [
   'ROUNDABOUT_LEFT', 'ROUNDABOUT_RIGHT', 'ARRIVE'
 ]
 
+/**
+ * 转向动作 i18n 文案。
+ * @param {string} action
+ * @returns {string}
+ */
 export function actionText(action) {
   const s = t('act.' + action)
   return s === 'act.' + action ? t('act.default') : s
@@ -122,6 +134,11 @@ export function actionText(action) {
 
 // 真实 SDK/REST 返回的 action 为小写连字符（turn-left / turn-slight-right / straight / end …），
 // 亦兼容大写下划线（Map Kit）与小写下划线（Navi Kit）；统一归一化为内部大写键
+/**
+ * 归一化 SDK action 为内部大写键。
+ * @param {string} a
+ * @returns {string}
+ */
 export function normalizeAction(a) {
   if (!a) return 'STRAIGHT'
   const k = String(a).trim().replace(/-/g, '_').toUpperCase()
@@ -131,6 +148,13 @@ export function normalizeAction(a) {
 }
 
 // instruction 随 locale：中文环境保留中文指令，英文环境保留英文指令；否则用动作+路名兜底
+/**
+ * instruction 随 locale 兜底（动作+路名）。
+ * @param {string} raw
+ * @param {string} action
+ * @param {string} roadName
+ * @returns {string}
+ */
 export function chineseInstruction(raw, action, roadName) {
   const isZh = /^zh/i.test(getLocale())
   if (raw) {

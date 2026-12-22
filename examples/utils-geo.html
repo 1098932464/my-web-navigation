@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>utils-geo</title>
+<script type="importmap">{"imports":{"petal-map-service/utils":"../packages/service/lib/utils/index.js"}}</script>
+</head><body style="font:14px sans-serif;margin:16px">
+<h3>仅纯函数 utils</h3>
+<pre id="out"></pre>
+<script type="module">
+import { haversine, bearing, tangentSmooth, wgs84ToGcj02 } from 'petal-map-service/utils'
+const a = { lat: 31.82, lng: 117.22 }, b = { lat: 31.83, lng: 117.22 }
+const pts = [a, b, { lat: 31.83, lng: 117.23 }]
+const cum = [0, haversine(a, b), haversine(a, b) + haversine(b, pts[2])]
+document.getElementById('out').textContent = JSON.stringify({
+  distance: Math.round(haversine(a, b)), bearing: bearing(a, b).toFixed(1),
+  tangentAtVertex: tangentSmooth(pts, cum, cum[1]).toFixed(1), gcj: wgs84ToGcj02(a)
+}, null, 1)
+window.__ready = true
+</script></body></html>

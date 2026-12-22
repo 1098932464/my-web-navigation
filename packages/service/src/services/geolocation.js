@@ -26,6 +26,12 @@ function navError(e) {
   }
 }
 
+/**
+ * H5 单次定位。
+ * @param {Object} [opts] {signal}
+ * @returns {Promise<Object>} fix
+ * @throws {PetalNavError} GEO_UNSUPPORTED/GEO_DENIED/GEO_UNAVAILABLE/GEO_TIMEOUT/GEO_FAILED/ABORTED
+ */
 export function getCurrentPosition({ signal } = {}) {
   return new Promise((resolve, reject) => {
     const unlink = linkAbort(signal, reject)
@@ -42,6 +48,12 @@ export function getCurrentPosition({ signal } = {}) {
   })
 }
 
+/**
+ * H5 持续定位。
+ * @param {Function} onFix (fix)=>void
+ * @param {Function} onError (PetalNavError,code)=>void
+ * @returns {number|null} watchId
+ */
 export function startWatch(onFix, onError) {
   if (!('geolocation' in navigator)) return null
   return navigator.geolocation.watchPosition(
@@ -51,6 +63,10 @@ export function startWatch(onFix, onError) {
   )
 }
 
+/**
+ * 停止 watch。
+ * @param {number|null} id
+ */
 export function stopWatch(id) {
   if (id != null && 'geolocation' in navigator) {
     navigator.geolocation.clearWatch(id)

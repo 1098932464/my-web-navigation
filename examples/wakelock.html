@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>wakelock</title>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/lib/createService.js","petal-map-service/wakelock":"../packages/service/lib/services/wakelock.js"}}</script>
+</head><body style="font:14px sans-serif;margin:16px">
+<h3>仅屏幕常亮</h3>
+<button id="on">保持常亮</button> <button id="off">释放</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+import { initWakeLock, setWakeWant, releaseWake } from 'petal-map-service/wakelock'
+const state = { wakeLock: { supported: false, on: false, active: false } }
+const svc = createService({ state })
+initWakeLock(svc)
+document.getElementById('on').onclick = () => setWakeWant(svc, true)
+document.getElementById('off').onclick = () => releaseWake(svc)
+setInterval(() => { document.getElementById('out').textContent = JSON.stringify(state.wakeLock) }, 500)
+window.__ready = true
+</script></body></html>

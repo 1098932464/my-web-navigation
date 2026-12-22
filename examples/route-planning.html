@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>route-planning</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}canvas{border:1px solid #ccc;width:100%;height:320px}</style>
+<script src="../packages/web/public/key.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/directions":"../packages/service/lib/services/directions.js","petal-map-service/hwmap":"../packages/service/lib/services/hwmap.js"}}</script>
+</head><body>
+<h3>仅 directions 规划 + canvas 画线（不依赖地图 UI）</h3>
+<button id="go">规划</button> <span id="info"></span>
+<canvas id="cv" width="600" height="320"></canvas>
+<script type="module">
+import { planRoute } from 'petal-map-service/directions'
+import { loadHWMapSdk } from 'petal-map-service/hwmap'
+await loadHWMapSdk({ apiKey: window.__HW_MAP_KEY__ })
+document.getElementById('go').onclick = async () => {
+  const r = await planRoute({ origin: { lat: 31.8206, lng: 117.2272 }, destination: { lat: 31.8606, lng: 117.2872 }, mode: 'driving', alternatives: true })
+  const pts = r.routes[0].paths[0].steps.flatMap((s) => s.polyline)
+  const lats = pts.map((p) => p.lat), lngs = pts.map((p) => p.lng)
+  const minLa = Math.min(...lats), maxLa = Math.max(...lats), minLo = Math.min(...lngs), maxLo = Math.max(...lngs)
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d')
+  ctx.clearRect(0, 0, cv.width, cv.height); ctx.beginPath()
+  pts.forEach((p, i) => {
+    const x = ((p.lng - minLo) / (maxLo - minLo || 1)) * (cv.width - 40) + 20
+    const y = cv.height - 20 - ((p.lat - minLa) / (maxLa - minLa || 1)) * (cv.height - 40)
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)
+  })
+  ctx.strokeStyle = '#3d7eff'; ctx.lineWidth = 3; ctx.stroke()
+  document.getElementById('info').textContent = `routes=${r.routes.length} points=${pts.length}`
+  window.__ready = true
+}
+window.__ready = true
+</script></body></html>

@@ -8,6 +8,10 @@ import { displayCoord, fromMapCoord } from './coord'
 import { originDisplay, selectRoute } from './planning'
 import { resetNaviTracking } from './navigation'
 
+/**
+ * 重置停车场推荐状态。
+ * @param {ServiceInstance} svc
+ */
 export function resetParking(svc, ) {
   svc.state.parking.available = false
   svc.state.parking.open = false
@@ -18,21 +22,38 @@ export function resetParking(svc, ) {
   svc.state.parking.results = []
 }
 
+/**
+ * 打开停车场列表。
+ * @param {ServiceInstance} svc
+ */
 export function openParking(svc, ) {
   svc.state.parking.open = true
   if (!svc.state.parking.fetched && !svc.state.parking.loading) fetchParking(svc, )
 }
 
+/**
+ * 关闭列表。
+ * @param {ServiceInstance} svc
+ */
 export function closeParking(svc, ) {
   svc.state.parking.open = false
 }
 
+/**
+ * 忽略本次推荐。
+ * @param {ServiceInstance} svc
+ */
 export function dismissParking(svc, ) {
   svc.state.parking.dismissed = true
   svc.state.parking.available = false
   svc.state.parking.open = false
 }
 
+/**
+ * 搜终点附近停车场（按距离升序）。
+ * @param {ServiceInstance} svc
+ * @returns {Promise<void>}
+ */
 export async function fetchParking(svc, ) {
   if (!svc.state.destination) return
   svc.state.parking.loading = true
@@ -51,6 +72,12 @@ export async function fetchParking(svc, ) {
 }
 
 // 点停车场：替换终点并重新规划、保持导航状态继续
+/**
+ * 选停车场为终点并继续导航。
+ * @param {ServiceInstance} svc
+ * @param {Object} site
+ * @returns {Promise<void>}
+ */
 export async function pickParking(svc, site) {
   const c = fromMapCoord(svc, { lat: site.lat, lng: site.lng })
   svc.state.destination = { lat: c.lat, lng: c.lng }

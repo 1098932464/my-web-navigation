@@ -11,6 +11,8 @@
   "exports": {
     ".": "./lib/index.js",
     "./store": "./lib/store.js",
+    "./speech": "./lib/speech.js",
+    "./toast": "./lib/toast.js",
     "./composables": "./lib/composables.js",
     "./components/MapCanvas": "./lib/components/MapCanvas.js",
     "./components/PlanPanel": "./lib/components/PlanPanel.js",

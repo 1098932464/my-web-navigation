@@ -5,6 +5,11 @@ import { displayCoord, fromMapCoord } from './coord'
 import { setManualOrigin, setDestination } from './planning'
 import { withRetry } from '../infra.js'
 
+/**
+ * 打开搜索浮层。
+ * @param {ServiceInstance} svc
+ * @param {string} [target=dest] origin|dest
+ */
 export function openSearch(svc, target = 'dest') {
   svc.state.search.target = target
   svc.state.search.open = true
@@ -13,10 +18,19 @@ export function openSearch(svc, target = 'dest') {
   svc.state.search.error = ''
 }
 
+/**
+ * 切换填写目标。
+ * @param {ServiceInstance} svc
+ * @param {string} t
+ */
 export function setSearchTarget(svc, t) {
   svc.state.search.target = t
 }
 
+/**
+ * 关闭浮层。
+ * @param {ServiceInstance} svc
+ */
 export function closeSearch(svc, ) {
   svc.state.search.open = false
   svc.state.search.results = []
@@ -24,6 +38,12 @@ export function closeSearch(svc, ) {
   svc.state.search.searching = false
 }
 
+/**
+ * 执行搜索（竞态+退避+断网守卫）。
+ * @param {ServiceInstance} svc
+ * @param {string} query
+ * @returns {Promise<void>}
+ */
 export async function doSearch(svc, query) {
   const q = (query || '').trim()
   svc.state.search.query = q
@@ -52,6 +72,11 @@ export async function doSearch(svc, query) {
 }
 
 // 点搜索结果：按当前填写目标设为起点/终点；居中并自动规划
+/**
+ * 选结果设为起/终点并居中/自动规划。
+ * @param {ServiceInstance} svc
+ * @param {Object} site
+ */
 export function pickSearchResult(svc, site) {
   const c = fromMapCoord(svc, { lat: site.lat, lng: site.lng })
   if (svc.state.search.target === 'origin') {
@@ -68,6 +93,11 @@ export function pickSearchResult(svc, site) {
 }
 
 // 一键把起点/终点设为当前定位
+/**
+ * 一键当前位置设为起/终点。
+ * @param {ServiceInstance} svc
+ * @param {string} target
+ */
 export function setCurrentAs(svc, target) {
   if (!svc.state.location) {
     svc.emit('notify', { key: 'search.needLoc', type: 'error' })
@@ -84,6 +114,10 @@ export function setCurrentAs(svc, target) {
 }
 
 // 清空搜索输入与结果（原 SearchResults 内直接改 store 的逻辑下沉；不清防抖定时器，保持原行为）
+/**
+ * 清空输入与结果。
+ * @param {ServiceInstance} svc
+ */
 export function clearSearchQuery(svc, ) {
   svc.state.search.query = ''
   svc.state.search.results = []

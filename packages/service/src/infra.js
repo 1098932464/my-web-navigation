@@ -45,6 +45,13 @@ export class PetalNavError extends Error {
 }
 
 // 指数退避重试：仅 retryable 错误重试，其余直接抛
+/**
+ * 指数退避重试；仅 error.retryable 为真时重试。
+ * @param {Function} fn 异步任务
+ * @param {Object} [opts] { retries=2, base=400 }
+ * @returns {Promise<*>} fn 结果
+ * @throws {PetalNavError} 最后一次错误
+ */
 export async function withRetry(fn, { retries = 2, base = 400 } = {}) {
   let last
   for (let i = 0; i <= retries; i++) {
@@ -60,6 +67,12 @@ export async function withRetry(fn, { retries = 2, base = 400 } = {}) {
 }
 
 // AbortSignal 联动：signal 中止时以 ABORTED 拒绝；返回清理函数
+/**
+ * AbortSignal 联动：中止时以 ABORTED 拒绝。
+ * @param {AbortSignal} [signal]
+ * @param {Function} reject Promise reject
+ * @returns {Function} 清理函数（移除监听）
+ */
 export function linkAbort(signal, reject) {
   if (!signal) return () => {}
   if (signal.aborted) {
@@ -72,6 +85,10 @@ export function linkAbort(signal, reject) {
 }
 
 // 资源生命周期：注册 disposer，dispose 逆序释放（watch/timer/监听/地图）
+/**
+ * 资源生命周期：注册 disposer，dispose 逆序释放。
+ * @returns {{add:Function, dispose:Function}}
+ */
 export function createLifecycle() {
   const disposers = []
   return {

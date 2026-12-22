@@ -1,6 +1,10 @@
 // 华为花瓣地图 JS SDK 配置。
 // key 不入库：由 gitignore 的 public/key.js 注入 window.__HW_MAP_KEY__（见 key.example.js）。
 export const HW_MAP_KEY_PLACEHOLDER = 'YOUR_HUAWEI_MAP_KEY_HERE'
+/**
+ * 读取注入 key：window.__HW_MAP_KEY__ 否则占位符（key 不入库）。
+ * @returns {string}
+ */
 export function getMapKey() {
   return (typeof window !== 'undefined' && window.__HW_MAP_KEY__) || HW_MAP_KEY_PLACEHOLDER
 }

@@ -4,6 +4,12 @@ import { PetalNavError, ERROR_CODES as C } from '../errors.js'
 
 let loadPromise = null
 
+/**
+ * 加载花瓣 JS SDK（config.apiKey 回退 window 注入/占位）。
+ * @param {Object} [config] {apiKey,timeouts}
+ * @returns {Promise<Object>} HWMapJsSDK
+ * @throws {PetalNavError} SDK_TIMEOUT/SDK_LOAD_FAILED
+ */
 export function loadHWMapSdk(config = {}) {
   if (window.HWMapJsSDK) return Promise.resolve(window.HWMapJsSDK)
   if (loadPromise) return loadPromise
@@ -47,6 +53,13 @@ export function loadHWMapSdk(config = {}) {
   return loadPromise
 }
 
+/**
+ * 建图（仅花瓣；禁用双指旋转）。
+ * @param {HTMLElement} div
+ * @param {LatLng} center
+ * @param {string} [sourceType=vector]
+ * @returns {Object} HWMap 实例
+ */
 export function createMap(div, center, sourceType = 'vector') {
   const sdk = window.HWMapJsSDK
   const map = new sdk.HWMap(div, {

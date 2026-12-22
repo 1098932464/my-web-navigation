@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>i18n</title>
+<script type="importmap">{"imports":{"petal-map-service/i18n":"../packages/service/lib/i18n.js"}}</script>
+</head><body style="font:14px sans-serif;margin:16px">
+<h3>仅 i18n 切换</h3>
+<button id="zh">中文</button> <button id="en">English</button> <button id="custom">自定义包</button>
+<pre id="out"></pre>
+<script type="module">
+import { setLocale, getLocale, addLocale, t, locales } from 'petal-map-service/i18n'
+const show = () => { document.getElementById('out').textContent = getLocale() + ' | ' + t('plan.plan') + ' | ' + t('nav.exit') + ' | ' + locales().join(',') }
+document.getElementById('zh').onclick = () => { setLocale('zh-CN'); show() }
+document.getElementById('en').onclick = () => { setLocale('en-US'); show() }
+document.getElementById('custom').onclick = () => { addLocale('xx-XX', { 'plan.plan': '自定义规划' }); setLocale('xx-XX'); show() }
+show()
+window.__ready = true
+</script></body></html>

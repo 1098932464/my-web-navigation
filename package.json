@@ -15,6 +15,9 @@
     "preview": "pnpm --filter petal-map-web preview",
     "e2e": "node scripts/e2e.mjs",
     "test:e2e": "node scripts/e2e.mjs",
+    "docs": "node scripts/docs.mjs",
+    "examples:serve": "node scripts/serve-examples.mjs",
+    "test:examples": "node scripts/examples-smoke.mjs",
     "test:unit": "node scripts/unit.mjs",
     "test:robust": "node scripts/robust.mjs",
     "test": "pnpm build:service && pnpm test:unit && pnpm test:e2e && pnpm test:robust"

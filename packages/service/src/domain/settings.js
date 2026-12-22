@@ -5,53 +5,96 @@ import { setWakeWant } from '../services/wakelock'
 import { displayCoord, carScreenRot } from './coord'
 import { originDisplay, selectRoute, fitOverview } from './planning'
 
+/**
+ * 开关语音播报（发 voice-change）。
+ * @param {ServiceInstance} svc
+ */
 export function toggleVoice(svc, ) {
   svc.state.navi.voice = !svc.state.navi.voice
   svc.emit('voice-change', svc.state.navi.voice)
   svc.emit('notify', { key: svc.state.navi.voice ? 'svc.voiceOn' : 'svc.voiceOff' })
 }
 
+/**
+ * 开关卡尔曼滤波。
+ * @param {ServiceInstance} svc
+ */
 export function toggleFilter(svc, ) {
   svc.state.settings.filterOn = !svc.state.settings.filterOn
   svc.ctx.kalman.reset()
   svc.emit('notify', { key: svc.state.settings.filterOn ? 'svc.filterOn' : 'svc.filterOff' })
 }
 
+/**
+ * 滤波过程噪声。
+ * @param {ServiceInstance} svc
+ * @param {number} v
+ */
 export function setKalmanSigma(svc, v) {
   svc.state.settings.kalmanSigma = v
   svc.ctx.kalman.sigma = v
 }
 
+/**
+ * 开关导航吸附。
+ * @param {ServiceInstance} svc
+ */
 export function toggleSnap(svc, ) {
   svc.state.settings.snapOn = !svc.state.settings.snapOn
   svc.emit('notify', { key: svc.state.settings.snapOn ? 'svc.snapOn' : 'svc.snapOff' })
 }
 
+/**
+ * 开关屏幕常亮。
+ * @param {ServiceInstance} svc
+ */
 export function toggleWakeLock(svc, ) {
   svc.state.wakeLock.on = !svc.state.wakeLock.on
   setWakeWant(svc, svc.state.wakeLock.on && svc.state.phase === 'navigating')
   svc.emit('notify', { key: svc.state.wakeLock.on ? 'svc.wakeOn' : 'svc.wakeOff' })
 }
 
+/**
+ * 超速阈值 km/h。
+ * @param {ServiceInstance} svc
+ * @param {number} v
+ */
 export function setSpeedLimit(svc, v) {
   svc.state.settings.speedLimit = v
 }
 
+/**
+ * 开关提醒震动。
+ * @param {ServiceInstance} svc
+ */
 export function toggleVibrate(svc, ) {
   svc.state.settings.vibrate = !svc.state.settings.vibrate
   svc.emit('notify', { key: svc.state.settings.vibrate ? 'svc.vibrateOn' : 'svc.vibrateOff' })
 }
 
+/**
+ * 偏移阈值米。
+ * @param {ServiceInstance} svc
+ * @param {number} v
+ */
 export function setOffRouteThreshold(svc, v) {
   svc.state.settings.offRouteThreshold = v
 }
 
+/**
+ * 开关手动 GCJ-02 纠偏。
+ * @param {ServiceInstance} svc
+ */
 export function toggleGcj02(svc, ) {
   svc.state.settings.gcj02 = !svc.state.settings.gcj02
   svc.emit('notify', { key: svc.state.settings.gcj02 ? 'svc.gcjOn' : 'svc.gcjOff' })
   refreshCoordOverlays(svc, )
 }
 
+/**
+ * 开关按区域自动纠偏。
+ * @param {ServiceInstance} svc
+ */
 export function toggleAutoCoord(svc, ) {
   svc.state.settings.autoCoord = !svc.state.settings.autoCoord
   svc.emit('notify', { key: svc.state.settings.autoCoord ? 'svc.autoCoordOn' : 'svc.autoCoordOff' })

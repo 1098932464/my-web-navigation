@@ -14,6 +14,12 @@ import * as signal from './domain/signal.js'
 import * as settings from './domain/settings.js'
 import * as coord from './domain/coord.js'
 
+/**
+ * 创建 service 实例（纯 JS，无全局状态）。config 校验+冻结；state 由调用方注入；事件输出提示/语音。
+ * @param {Object} [options] 配置见 DEFAULT_CONFIG；options.state 为调用方状态对象
+ * @returns {ServiceInstance} { config, ctx, state, on, emit, lifecycle, dispose, ...domainActions }
+ * @throws {PetalNavError} CONFIG_INVALID 配置类型错误
+ */
 export function createService(options = {}) {
   // config schema 校验（类型）+ 默认值 + 冻结
   if (options.apiKey != null && typeof options.apiKey !== 'string') throw new PetalNavError(ERROR_CODES.CONFIG_INVALID, 'config.badType', { field: 'apiKey' })

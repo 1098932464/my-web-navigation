@@ -46,11 +46,25 @@ function invoke(method, request, { signal } = {}) {
   })
 }
 
+/**
+ * 关键字搜索。
+ * @param {string} query
+ * @param {Object} [opts] SDK 参数+signal
+ * @returns {Promise<Array>} sites
+ * @throws {PetalNavError} SDK_NOT_READY/SEARCH_TIMEOUT/SEARCH_FAILED/ABORTED
+ */
 export function searchByText(query, opts = {}) {
   const { signal, ...req } = opts
   return invoke('searchByText', { query, ...req }, { signal })
 }
 
+/**
+ * 正地理编码。
+ * @param {string} address
+ * @param {Object} [opts]
+ * @returns {Promise<Array>} sites
+ * @throws {PetalNavError} 同 searchByText
+ */
 export function geocode(address, opts = {}) {
   const { signal, ...req } = opts
   return invoke('geocode', { address, ...req }, { signal })
@@ -84,6 +98,13 @@ export async function search(query, biasLocation, { signal } = {}) {
 }
 
 // 以终点为中心搜附近停车场，附距终点距离并按距离升序
+/**
+ * 终点附近停车场（距离升序）。
+ * @param {LatLng} center
+ * @param {number} [radius=2000]
+ * @param {Object} [opts] {signal}
+ * @returns {Promise<Array>} 含 distance
+ */
 export async function searchParking(center, radius = 2000, { signal } = {}) {
   const sites = await invoke('searchByText', {
     query: t('search.parkingQuery'),

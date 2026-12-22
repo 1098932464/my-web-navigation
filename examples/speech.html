@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>speech</title>
+<script type="importmap">{"imports":{"petal-map-web/speech":"../packages/web/lib/speech.js","petal-map-service":"../packages/service/lib/index.js"}}</script>
+</head><body style="font:14px sans-serif;margin:16px">
+<h3>仅语音播报（web speech 子路径）</h3>
+<button id="say">播报</button> <button id="stop">停止</button>
+<script type="module">
+import { speak, cancelSpeech, setVoiceEnabled } from 'petal-map-web/speech'
+setVoiceEnabled(true)
+document.getElementById('say').onclick = () => speak('前方五百米右转', { priority: true })
+document.getElementById('stop').onclick = () => cancelSpeech()
+window.__ready = true
+</script></body></html>

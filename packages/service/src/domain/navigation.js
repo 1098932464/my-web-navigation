@@ -12,6 +12,10 @@ import { selectRoute, fitOverview } from './planning'
 import { resetParking, fetchParking } from './parking'
 import { startWatch, stopWatch, applyFix } from './location'
 
+/**
+ * 进入导航（车头朝上/跟随/常亮/播报）。
+ * @param {ServiceInstance} svc
+ */
 export function startNavi(svc, ) {
   const route = svc.state.routes[svc.state.selectedRoute]
   if (!route) return
@@ -36,6 +40,10 @@ export function startNavi(svc, ) {
   if (svc.state.navi.simulate) startSimulation(svc, )
 }
 
+/**
+ * 退出导航回 plan，释放模拟/常亮。
+ * @param {ServiceInstance} svc
+ */
 export function stopNavi(svc, ) {
   stopSimulation(svc, )
   svc.emit('cancel-announce')
@@ -52,6 +60,10 @@ export function stopNavi(svc, ) {
   fitOverview(svc, )
 }
 
+/**
+ * 到达收尾（停止模拟/语音/常亮）。
+ * @param {ServiceInstance} svc
+ */
 export function finishArrival(svc, ) {
   stopSimulation(svc, )
   svc.emit('cancel-announce')
@@ -72,6 +84,10 @@ export function finishArrival(svc, ) {
   }
 }
 
+/**
+ * 手势后恢复跟随+航向。
+ * @param {ServiceInstance} svc
+ */
 export function backToNavi(svc, ) {
   svc.ctx.followProtectUntil = Date.now() + 400 // 保护期：防止同一次触摸的后续事件立刻再暂停
   svc.state.navi.follow = true
@@ -84,6 +100,11 @@ export function backToNavi(svc, ) {
   }
 }
 
+/**
+ * 重置导航跟踪状态（段/播报/超速计数）。
+ * @param {ServiceInstance} svc
+ * @param {Object} route
+ */
 export function resetNaviTracking(svc, route) {
   svc.ctx.offRouteCount = 0
   svc.ctx.lastRerouteAt = 0
@@ -109,6 +130,13 @@ export function resetNaviTracking(svc, route) {
     : t('nav.arrive')
 }
 
+/**
+ * 逐点更新：剩余/ETA/转向/超速/偏移/接近/已走过/航向。
+ * @param {ServiceInstance} svc
+ * @param {LatLng} p 平滑点
+ * @param {Object} fix
+ * @param {LatLng} centerP 吸附点
+ */
 export function updateNavigation(svc, p, fix, centerP) {
   const route = svc.state.routes[svc.state.selectedRoute]
   if (!route) return
@@ -257,6 +285,12 @@ function enterOffRoute(svc, ) {
   reroute(svc, )
 }
 
+/**
+ * 偏移重算（冷却/防抖）；成功发 notify+announce。
+ * @param {ServiceInstance} svc
+ * @param {boolean} [force=false]
+ * @returns {Promise<void>}
+ */
 export async function reroute(svc, force = false) {
   if (svc.state.navi.rerouting || svc.state.phase !== 'navigating') return
   const now = Date.now()
@@ -317,6 +351,10 @@ function vibrate(svc, pattern) {
 }
 
 // ---- 模拟导航（桌面调试 / 演示用）----
+/**
+ * 开关模拟导航（沿路线自动移动）。
+ * @param {ServiceInstance} svc
+ */
 export function toggleSimulate(svc, ) {
   svc.state.navi.simulate = !svc.state.navi.simulate
   if (svc.state.navi.simulate) {
@@ -330,6 +368,10 @@ export function toggleSimulate(svc, ) {
   }
 }
 
+/**
+ * 模拟偏离 120m 演示偏移重算。
+ * @param {ServiceInstance} svc
+ */
 export function toggleSimOffset(svc, ) {
   svc.state.navi.simOffset = !svc.state.navi.simOffset
   svc.emit('notify', { key: svc.state.navi.simOffset ? 'svc.simOffsetOn' : 'svc.simOffsetOff' })
@@ -371,6 +413,10 @@ function startSimulation(svc, ) {
   }, stepMs)
 }
 
+/**
+ * 停止模拟 timer。
+ * @param {ServiceInstance} svc
+ */
 export function stopSimulation(svc, ) {
   if (svc.ctx.simTimer != null) {
     clearInterval(svc.ctx.simTimer)

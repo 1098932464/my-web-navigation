@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>navigation</title>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/lib/createService.js","petal-map-service/navigation":"../packages/service/lib/domain/navigation.js","petal-map-service/utils":"../packages/service/lib/utils/index.js"}}</script>
+</head><body style="font:14px sans-serif;margin:16px">
+<h3>仅导航状态机 + 模拟（无地图 UI）</h3>
+<button id="start">开始导航</button> <button id="sim">模拟</button> <button id="stop">退出</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+import { startNavi, stopNavi, toggleSimulate } from 'petal-map-service/navigation'
+import { buildRoute, haversine } from 'petal-map-service/utils'
+const raw = { paths: [{ steps: [
+  { action: 'straight', instruction: '', roadName: 'A', distance: 500, duration: 60, polyline: [{ lat: 31.82, lng: 117.22 }, { lat: 31.825, lng: 117.22 }] },
+  { action: 'turn-right', instruction: '', roadName: 'B', distance: 500, duration: 60, polyline: [{ lat: 31.825, lng: 117.22 }, { lat: 31.825, lng: 117.227 }] }
+] }] }
+const state = { phase: 'plan', mode: 'driving', routes: [], selectedRoute: 0, destination: { lat: 31.825, lng: 117.227 }, location: null, manualOrigin: { lat: 31.82, lng: 117.22 }, settings: { snapOn: true, filterOn: false, speedLimit: 120, offRouteThreshold: 50, signalThreshold: 50, vibrate: false }, navi: { follow: true, voice: false, simulate: false, simOffset: false, speed: 0, heading: 0, offRoute: false, approachLevel: 0, remainingDistance: 0, remainingDuration: 0, eta: '', stepIndex: 0, maneuverDistance: 0, maneuverAction: 'STRAIGHT', maneuverInstruction: '', speeding: false, rerouting: false, rerouteError: '' }, signal: {}, parking: {}, wakeLock: { supported: false, on: false, active: false }, search: {}, toasts: [] }
+const svc = createService({ state })
+state.routes = [buildRoute(raw, 0)]
+document.getElementById('start').onclick = () => startNavi(svc)
+document.getElementById('sim').onclick = () => toggleSimulate(svc)
+document.getElementById('stop').onclick = () => stopNavi(svc)
+setInterval(() => { document.getElementById('out').textContent = JSON.stringify({ phase: state.phase, remaining: Math.round(state.navi.remainingDistance), heading: Math.round(state.navi.heading), step: state.navi.stepIndex, sim: state.navi.simulate }) }, 500)
+window.__ready = true
+</script></body></html>

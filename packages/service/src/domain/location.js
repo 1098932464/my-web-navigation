@@ -9,6 +9,12 @@ import { displayCoord, carScreenRot } from './coord'
 import { evaluateSignal, startSignalTimer, clearSignalTimer, resetSignal } from './signal'
 import { updateNavigation } from './navigation'
 
+/**
+ * 单次定位并居中；失败发 notify 错误。
+ * @param {ServiceInstance} svc
+ * @param {boolean} [center=true]
+ * @returns {Promise<void>}
+ */
 export async function refreshLocation(svc, center = true) {
   if (!svc.state.geoSupported) {
     svc.state.locationError = 'loc.unsupported'
@@ -33,6 +39,10 @@ export async function refreshLocation(svc, center = true) {
   }
 }
 
+/**
+ * 持续 watchPosition；fix 经门限/卡尔曼/吸附后更新状态。
+ * @param {ServiceInstance} svc
+ */
 export function startWatch(svc, ) {
   if (svc.ctx.watchId != null || !svc.state.geoSupported) return
   svc.ctx.watchId = geoSvc.startWatch(
@@ -53,6 +63,10 @@ export function startWatch(svc, ) {
   }
 }
 
+/**
+ * 停止 watch 与信号计时。
+ * @param {ServiceInstance} svc
+ */
 export function stopWatch(svc, ) {
   geoSvc.stopWatch(svc.ctx.watchId)
   svc.ctx.watchId = null
@@ -61,6 +75,11 @@ export function stopWatch(svc, ) {
   resetSignal(svc, )
 }
 
+/**
+ * 接收定位点：门限剔除→平滑→吸附→航向→导航更新。
+ * @param {ServiceInstance} svc
+ * @param {Object} fix {lat,lng,accuracy,speed,heading,timestamp,simulated?}
+ */
 export function applyFix(svc, fix) {
   svc.ctx.lastFix = fix
   svc.state.location = fix
@@ -120,6 +139,12 @@ function acceptFix(svc, fix) {
 
 // 导航吸附 + 唯一航向来源：段滞回（仅当进度越过路口顶点才切段，防抄近道提前跳段）
 // + 顶点窗口切线插值（过弯平滑）。返回 { point, heading }。
+/**
+ * 导航吸附+唯一航向来源（段滞回+顶点插值切线）。
+ * @param {ServiceInstance} svc
+ * @param {LatLng} p
+ * @returns {{point:LatLng, heading:number|null}}
+ */
 export function snapInfo(svc, p) {
   const idle = { point: p, heading: null }
   if (svc.state.phase !== 'navigating' || !svc.state.settings.snapOn) return idle

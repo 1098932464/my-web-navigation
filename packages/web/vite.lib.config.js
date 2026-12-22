@@ -12,6 +12,8 @@ export default defineConfig({
       entry: {
         index: 'src/index.js',
         store: 'src/store.js',
+        speech: 'src/speech.js',
+        toast: 'src/toast.js',
         composables: 'src/composables.js',
         'components/MapCanvas': 'src/components/MapCanvas.vue',
         'components/PlanPanel': 'src/components/PlanPanel.vue',

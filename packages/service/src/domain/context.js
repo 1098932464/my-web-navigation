@@ -1,6 +1,10 @@
 // 实例作用域运行时上下文工厂（service 无全局状态）：createService 每实例一份。
 import { CVKalman } from '../utils/kalman.js'
 
+/**
+ * 创建实例作用域运行时上下文（地图/定位/导航/信号/模拟/常亮/竞态）。
+ * @returns {Object} ctx
+ */
 export function createCtx() {
   return {
     map: null,

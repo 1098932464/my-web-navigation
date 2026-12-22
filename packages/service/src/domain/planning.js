@@ -8,6 +8,12 @@ import { displayCoord } from './coord'
 import { resetParking } from './parking'
 import { stopSimulation } from './navigation'
 
+/**
+ * 设终点（自动规划）。
+ * @param {ServiceInstance} svc
+ * @param {LatLng} latlng
+ * @param {string} [name]
+ */
 export function setDestination(svc, latlng, name = '') {
   svc.state.destination = { lat: latlng.lat, lng: latlng.lng }
   svc.state.destinationName = name
@@ -18,12 +24,21 @@ export function setDestination(svc, latlng, name = '') {
   maybePlan(svc, )
 }
 
+/**
+ * 清终点。
+ * @param {ServiceInstance} svc
+ */
 export function clearDestination(svc, ) {
   svc.state.destination = null
   svc.state.destinationName = ''
   if (svc.ctx.overlays) svc.ctx.overlays.setEndpoints(null, null)
 }
 
+/**
+ * 切换 driving/walking/bicycling。
+ * @param {ServiceInstance} svc
+ * @param {string} mode
+ */
 export function setMode(svc, mode) {
   if (svc.state.mode === mode) return
   svc.state.mode = mode
@@ -32,6 +47,12 @@ export function setMode(svc, mode) {
   }
 }
 
+/**
+ * 设手动起点。
+ * @param {ServiceInstance} svc
+ * @param {LatLng} latlng
+ * @param {string} [name]
+ */
 export function setManualOrigin(svc, latlng, name = '') {
   svc.state.manualOrigin = latlng ? { lat: latlng.lat, lng: latlng.lng } : null
   svc.state.originName = latlng ? name : ''
@@ -41,10 +62,18 @@ export function setManualOrigin(svc, latlng, name = '') {
   maybePlan(svc, )
 }
 
+/**
+ * 恢复当前定位起点。
+ * @param {ServiceInstance} svc
+ */
 export function clearOrigin(svc, ) {
   setManualOrigin(svc, null)
 }
 
+/**
+ * 交换起终点。
+ * @param {ServiceInstance} svc
+ */
 export function swapEndpoints(svc, ) {
   const o = originFix(svc, )
   const oName = svc.state.manualOrigin ? svc.state.originName : t('loc.current')
@@ -65,6 +94,11 @@ export function swapEndpoints(svc, ) {
 function originFix(svc, ) {
   return svc.state.manualOrigin || svc.state.location
 }
+/**
+ * 起点地图坐标。
+ * @param {ServiceInstance} svc
+ * @returns {LatLng|null}
+ */
 export function originDisplay(svc, ) {
   const o = originFix(svc, )
   return o ? displayCoord(svc, o) : null
@@ -75,6 +109,11 @@ function maybePlan(svc, ) {
   if (originFix(svc, ) && svc.state.destination && (svc.state.phase === 'plan' || svc.state.phase === 'preview')) plan(svc, )
 }
 
+/**
+ * 路径规划（竞态 latest-wins + 退避重试 + 断网守卫）。
+ * @param {ServiceInstance} svc
+ * @returns {Promise<void>}
+ */
 export async function plan(svc, ) {
   if (svc.state.planning) return
   if (!svc.state.destination) {
@@ -114,6 +153,11 @@ export async function plan(svc, ) {
   }
 }
 
+/**
+ * 选方案并重绘/总览。
+ * @param {ServiceInstance} svc
+ * @param {number} i
+ */
 export function selectRoute(svc, i) {
   if (svc.state.phase === 'navigating') return
   if (i < 0 || i >= svc.state.routes.length) return
@@ -121,6 +165,10 @@ export function selectRoute(svc, i) {
   svc.ctx.overlays.drawRoutes(svc.state.routes, i, (i) => selectRoute(svc, i))
 }
 
+/**
+ * 总览视野 fitBounds。
+ * @param {ServiceInstance} svc
+ */
 export function fitOverview(svc, ) {
   const route = svc.state.routes[svc.state.selectedRoute]
   if (!route || !svc.ctx.map) return
@@ -140,6 +188,10 @@ export function fitOverview(svc, ) {
   }
 }
 
+/**
+ * 回规划编辑阶段。
+ * @param {ServiceInstance} svc
+ */
 export function backToPlan(svc, ) {
   stopSimulation(svc, )
   svc.emit('cancel-announce')
@@ -159,10 +211,22 @@ function parseLatLng(svc, latStr, lngStr) {
   }
   return { lat, lng }
 }
+/**
+ * 解析手动起点经纬度字符串。
+ * @param {ServiceInstance} svc
+ * @param {string} latStr
+ * @param {string} lngStr
+ */
 export function applyManualOrigin(svc, latStr, lngStr) {
   const p = parseLatLng(svc, latStr, lngStr)
   if (p) setManualOrigin(svc, p, t('plan.manualOrigin'))
 }
+/**
+ * 解析手动终点经纬度字符串。
+ * @param {ServiceInstance} svc
+ * @param {string} latStr
+ * @param {string} lngStr
+ */
 export function applyManualDest(svc, latStr, lngStr) {
   const p = parseLatLng(svc, latStr, lngStr)
   if (p) setDestination(svc, p, t('plan.manualDest'))

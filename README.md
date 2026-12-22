@@ -1,7 +1,7 @@
 # petal-map-navi · 花瓣地图移动端导航
 
 双包 monorepo：**petal-map-service**（纯 JS 地图/导航逻辑，零框架）+ **petal-map-web**（Vue 组件 + demo）。
-架构/数据流/扩展点/错误码/config 详见 [ARCHITECTURE.md](./ARCHITECTURE.md)。
+架构/数据流/扩展点/错误码/config 详见 [ARCHITECTURE.md](./ARCHITECTURE.md)；service 完整 API 见 [packages/service/API.md](./packages/service/API.md)（`pnpm docs` 从 JSDoc 生成）。
 
 ## 快速开始
 
@@ -51,6 +51,10 @@ web：`.` `./store` `./composables` `./components/<Name>` `./styles.css`
 ## 错误码
 
 `PetalNavError{code,messageKey,params,retryable,cause}`；网络/超时类自动退避重试，配额/鉴权不重试；`AbortSignal` 取消；`svc.dispose()` 释放资源。完整表见 [ARCHITECTURE.md](./ARCHITECTURE.md#错误码petalnaverrorcode--messagekey--retryable)。
+
+## 示例
+
+逐功能独立引入示例见 [examples/README.md](./examples/README.md)（`pnpm examples:serve` 后访问 http://localhost:4173/examples/）。
 
 ## 功能
 

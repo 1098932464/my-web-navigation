@@ -1,5 +1,9 @@
 // 屏幕常亮：Wake Lock API，导航期间保持常亮，退出释放；页面回显自动重新获取。
 // 状态存于实例 ctx（service 无模块级全局状态）。
+/**
+ * 初始化常亮监听（页面回显自动重获取）。
+ * @param {ServiceInstance} svc
+ */
 export function initWakeLock(svc) {
   svc.state.wakeLock.supported = typeof navigator !== 'undefined' && 'wakeLock' in navigator
   if (svc.ctx.wakeListening) return
@@ -29,12 +33,21 @@ async function acquire(svc) {
   }
 }
 
+/**
+ * 设置常亮意愿并获取/释放。
+ * @param {ServiceInstance} svc
+ * @param {boolean} on
+ */
 export function setWakeWant(svc, on) {
   svc.ctx.wakeWant = on
   if (on) acquire(svc)
   else releaseWake(svc)
 }
 
+/**
+ * 释放常亮。
+ * @param {ServiceInstance} svc
+ */
 export function releaseWake(svc) {
   svc.ctx.wakeWant = false
   if (svc.ctx.wakeSentinel) {
