@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>petal-map-navi 示例文档</title>
+<style>
+  :root{--side:260px;--border:#e5e7eb;--accent:#3d7eff;--bg:#f8fafc;--text:#1f2937}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg)}
+  header{position:fixed;top:0;left:0;right:0;height:52px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;z-index:10}
+  header .logo{font-weight:700;color:var(--accent)}
+  header .sub{color:#6b7280;font-size:12px}
+  header a{margin-left:auto;color:var(--accent);text-decoration:none;font-size:13px}
+  nav{position:fixed;top:52px;left:0;bottom:0;width:var(--side);overflow-y:auto;background:#fff;border-right:1px solid var(--border);padding:12px 0}
+  nav .group{padding:8px 16px 4px;font-size:12px;font-weight:700;color:#6b7280;letter-spacing:.02em}
+  nav a{display:block;padding:6px 16px 6px 24px;color:var(--text);text-decoration:none;font-size:13px;border-left:3px solid transparent}
+  nav a:hover{background:var(--bg)}
+  nav a.active{color:var(--accent);border-left-color:var(--accent);background:#eef4ff;font-weight:600}
+  main{position:fixed;top:52px;left:var(--side);right:0;bottom:0}
+  iframe{width:100%;height:100%;border:0;background:#fff}
+  @media(max-width:720px){:root{--side:180px}nav a{padding-left:14px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">petal-map-navi</span>
+  <span class="sub">示例文档 · 每个示例只引对应子路径</span>
+  <a href="https://github.com/1098932464/my-web-navigation" target="_blank" rel="noopener">GitHub</a>
+</header>
+<nav id="nav"></nav>
+<main><iframe id="frame" src="map-render.html" title="example"></iframe></main>
+<script>
+  const GROUPS = [
+    ['入门', [['basic','快速开始'],['full-app','全功能组件']]],
+    ['地图', [['map-render','基础地图渲染'],['map','地图实例与手势'],['coord','坐标转换'],['overlays','覆盖物点线']]],
+    ['路径规划', [['route-planning','规划并画线'],['planning','规划编排']]],
+    ['定位', [['geolocation','H5 定位'],['location','定位域与航向']]],
+    ['搜索', [['search','地点搜索'],['search-domain','搜索域']]],
+    ['导航', [['navigation','导航状态机+模拟'],['parking','附近停车场'],['signal','弱信号判定']]],
+    ['语音与设备', [['speech','语音播报'],['wakelock','屏幕常亮']]],
+    ['国际化', [['i18n','多语言切换']]],
+    ['配置与错误', [['config','配置项'],['createService','创建实例'],['settings','设置域'],['errors','错误码'],['services','服务桶']]],
+    ['工具', [['utils-geo','地理纯函数']]],
+    ['Vue / Web', [['web-components','组件按需'],['web-composables','组合式 API'],['web-store','响应式 store'],['web-toast','提示']]]
+  ];
+  const nav = document.getElementById('nav');
+  const frame = document.getElementById('frame');
+  GROUPS.forEach(([title, items]) => {
+    const g = document.createElement('div'); g.className = 'group'; g.textContent = title; nav.appendChild(g);
+    items.forEach(([file, label]) => {
+      const a = document.createElement('a'); a.href = '#' + file; a.textContent = label; a.dataset.file = file + '.html';
+      a.onclick = (e) => { e.preventDefault(); load(a); };
+      nav.appendChild(a);
+    });
+  });
+  function load(a){
+    frame.src = a.dataset.file;
+    nav.querySelectorAll('a').forEach(x => x.classList.toggle('active', x === a));
+    history.replaceState(null, '', '#' + a.dataset.file.replace('.html',''));
+  }
+  const hash = location.hash.replace('#','');
+  const first = nav.querySelector('a[data-file="' + (hash ? hash + '.html' : 'map-render.html') + '"]') || nav.querySelector('a');
+  load(first);
+</script>
+</body>
+</html>
