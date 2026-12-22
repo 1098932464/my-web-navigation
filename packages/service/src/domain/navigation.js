@@ -1,16 +1,16 @@
 import { t } from '../i18n.js'
 // 导航状态机：开始/退出/到达/回到导航、逐点更新（超速/偏移/接近/已走过/转向播报）、
 // 重算、模拟导航。跨模块共享状态一律走 ctx。
-import { planRoute } from '../services/directions'
-import { setWakeWant, releaseWake } from '../services/wakelock'
-import { buildRoute, actionText } from '../utils/route'
-import * as geo from '../utils/geo'
-import { fmtDistance, fmtDuration, fmtEta } from '../utils/format'
-import { MODES, NAVI_DEFAULTS, APPROACH_DISTANCES, SPEED, PARKING, MAP_HEADING_TAU } from '../config'
-import { displayCoord, mapTargetHeading, headingUpActive } from './coord'
-import { selectRoute, fitOverview } from './planning'
-import { resetParking, fetchParking } from './parking'
-import { startWatch, stopWatch, applyFix } from './location'
+import { planRoute } from '../services/directions.js'
+import { setWakeWant, releaseWake } from '../services/wakelock.js'
+import { buildRoute, actionText } from '../utils/route.js'
+import * as geo from '../utils/geo.js'
+import { fmtDistance, fmtDuration, fmtEta } from '../utils/format.js'
+import { MODES, NAVI_DEFAULTS, APPROACH_DISTANCES, SPEED, PARKING, MAP_HEADING_TAU } from '../config.js'
+import { displayCoord, mapTargetHeading, headingUpActive } from './coord.js'
+import { selectRoute, fitOverview } from './planning.js'
+import { resetParking, fetchParking } from './parking.js'
+import { startWatch, stopWatch, applyFix } from './location.js'
 
 /**
  * 进入导航（车头朝上/跟随/常亮/播报）。

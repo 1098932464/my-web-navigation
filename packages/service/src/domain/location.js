@@ -2,12 +2,12 @@ import { t } from '../i18n.js'
 // 定位：刷新 / 持续 watch、定位点门限剔除、卡尔曼位置平滑、导航吸附。
 // 航向唯一来源 = 当前吸附进度处路线切线（tangentSmooth 含顶点插值过弯平滑），
 // 配合段滞回（进度不提前跳段）；不做 GPS/点间/陀螺等多源融合。
-import * as geoSvc from '../services/geolocation'
-import * as geo from '../utils/geo'
-import { SNAP, POSITION } from '../config'
-import { displayCoord, carScreenRot } from './coord'
-import { evaluateSignal, startSignalTimer, clearSignalTimer, resetSignal } from './signal'
-import { updateNavigation } from './navigation'
+import * as geoSvc from '../services/geolocation.js'
+import * as geo from '../utils/geo.js'
+import { SNAP, POSITION } from '../config.js'
+import { displayCoord, carScreenRot } from './coord.js'
+import { evaluateSignal, startSignalTimer, clearSignalTimer, resetSignal } from './signal.js'
+import { updateNavigation } from './navigation.js'
 
 /**
  * 单次定位并居中；失败发 notify 错误。

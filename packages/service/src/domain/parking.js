@@ -1,12 +1,12 @@
 import { t } from '../i18n.js'
 // 附近停车场（驾车接近终点推荐）：重置 / 打开 / 关闭 / 忽略、搜索、选为终点并继续导航。
-import { searchParking } from '../services/search'
-import { planRoute } from '../services/directions'
-import { buildRoute } from '../utils/route'
-import { PARKING } from '../config'
-import { displayCoord, fromMapCoord } from './coord'
-import { originDisplay, selectRoute } from './planning'
-import { resetNaviTracking } from './navigation'
+import { searchParking } from '../services/search.js'
+import { planRoute } from '../services/directions.js'
+import { buildRoute } from '../utils/route.js'
+import { PARKING } from '../config.js'
+import { displayCoord, fromMapCoord } from './coord.js'
+import { originDisplay, selectRoute } from './planning.js'
+import { resetNaviTracking } from './navigation.js'
 
 /**
  * 重置停车场推荐状态。

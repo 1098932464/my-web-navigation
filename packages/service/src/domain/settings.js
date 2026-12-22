@@ -1,9 +1,9 @@
 import { t } from '../i18n.js'
 // 设置开关：语音 / 滤波 / 滤波噪声 / 吸附 / 常亮 / 限速 / 震动 / 偏移阈值 / 坐标纠偏，
 // 以及纠偏开关变化后重建覆盖物保证坐标系一致。
-import { setWakeWant } from '../services/wakelock'
-import { displayCoord, carScreenRot } from './coord'
-import { originDisplay, selectRoute, fitOverview } from './planning'
+import { setWakeWant } from '../services/wakelock.js'
+import { displayCoord, carScreenRot } from './coord.js'
+import { originDisplay, selectRoute, fitOverview } from './planning.js'
 
 /**
  * 开关语音播报（发 voice-change）。

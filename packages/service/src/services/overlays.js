@@ -1,5 +1,10 @@
 // 地图覆盖物管理：定位点 / 起终点标记 / 路线蚯蚓线（HWNaviLine）
-const iconUrl = (name) => `${import.meta.env.BASE_URL}icons/${name}`
+// 图标 base：vite 注入 BASE_URL；源码直跑（无 vite）时回退 './'，可由 window.__PETAL_ICON_BASE__ 覆盖
+const iconBase = () =>
+  (typeof window !== 'undefined' && window.__PETAL_ICON_BASE__) ||
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) ||
+  './'
+const iconUrl = (name) => `${iconBase()}icons/${name}`
 
 export class Overlays {
   constructor(map) {

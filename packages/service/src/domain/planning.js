@@ -2,11 +2,11 @@ import { t } from '../i18n.js'
 import { withRetry } from '../infra.js'
 // 规划与起终点：路径规划 / 选路 / 总览视野、设终点 / 清终点 / 模式 / 手动起点 / 交换起终点、
 // 自动规划，以及手动经纬度输入解析（原 PlanPanel 内逻辑下沉）。
-import { planRoute } from '../services/directions'
-import { buildRoute } from '../utils/route'
-import { displayCoord } from './coord'
-import { resetParking } from './parking'
-import { stopSimulation } from './navigation'
+import { planRoute } from '../services/directions.js'
+import { buildRoute } from '../utils/route.js'
+import { displayCoord } from './coord.js'
+import { resetParking } from './parking.js'
+import { stopSimulation } from './navigation.js'
 
 /**
  * 设终点（自动规划）。

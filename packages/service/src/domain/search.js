@@ -1,8 +1,8 @@
 // 地址 / 地点搜索编排：打开 / 关闭浮层、执行搜索、选择结果设为起终点、一键当前位置、清空输入。
-import { search } from '../services/search'
-import * as geo from '../utils/geo'
-import { displayCoord, fromMapCoord } from './coord'
-import { setManualOrigin, setDestination } from './planning'
+import { search } from '../services/search.js'
+import * as geo from '../utils/geo.js'
+import { displayCoord, fromMapCoord } from './coord.js'
+import { setManualOrigin, setDestination } from './planning.js'
 import { withRetry } from '../infra.js'
 
 /**

@@ -1,6 +1,6 @@
 // 坐标处理：内部统一 WGS-84，进出地图时按设置纠偏；并提供朝向模式判定。纯读取 store/config。
-import { FALLBACK_CENTER } from '../config'
-import * as geo from '../utils/geo'
+import { FALLBACK_CENTER } from '../config.js'
+import * as geo from '../utils/geo.js'
 
 // 生效纠偏开关：自动模式按当前区域判断（国内 GCJ-02 / 海外 WGS-84），否则用手动设置
 /**

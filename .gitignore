@@ -23,3 +23,6 @@ packages/web/public/real-route.json
 
 dist-iife
 
+
+.ex-*.png
+

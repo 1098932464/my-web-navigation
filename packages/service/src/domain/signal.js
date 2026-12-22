@@ -1,6 +1,6 @@
 import { t } from '../i18n.js'
 // 卫星信号弱判定（accuracy 阈值 + 更新间隔/错误码，防抖）与信号阈值设置。
-import { SIGNAL } from '../config'
+import { SIGNAL } from '../config.js'
 
 /**
  * 启动信号弱判定轮询。

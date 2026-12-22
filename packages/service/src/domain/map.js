@@ -1,13 +1,13 @@
 import { t } from '../i18n.js'
 // 地图生命周期与交互：初始化 / 重试 / 重建、手势与朝向事件绑定、底图切换、地图选点、销毁。
-import { loadHWMapSdk, createMap } from '../services/hwmap'
-import { Overlays } from '../services/overlays'
-import { initWakeLock, releaseWake } from '../services/wakelock'
-import { FALLBACK_CENTER } from '../config'
-import { displayCoord, fromMapCoord, isHeadingUp, headingUpActive, mapTargetHeading, carScreenRot } from './coord'
-import { refreshLocation, startWatch, stopWatch } from './location'
-import { setDestination, originDisplay, selectRoute } from './planning'
-import { stopSimulation } from './navigation'
+import { loadHWMapSdk, createMap } from '../services/hwmap.js'
+import { Overlays } from '../services/overlays.js'
+import { initWakeLock, releaseWake } from '../services/wakelock.js'
+import { FALLBACK_CENTER } from '../config.js'
+import { displayCoord, fromMapCoord, isHeadingUp, headingUpActive, mapTargetHeading, carScreenRot } from './coord.js'
+import { refreshLocation, startWatch, stopWatch } from './location.js'
+import { setDestination, originDisplay, selectRoute } from './planning.js'
+import { stopSimulation } from './navigation.js'
 
 let vectorFallbackBound = false
 let vectorFallbackDone = false
