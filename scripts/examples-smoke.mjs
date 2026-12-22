@@ -1,12 +1,14 @@
 // 逐示例独立引入 smoke：http 服务 + headless 断言 __ready 且无未捕获错误
 import puppeteer from 'puppeteer-core'
 import { startServer } from './serve-examples.mjs'
+import { resolveChrome, repoRoot } from './env.mjs'
 import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 
 const server = await startServer(0)
 const port = server.address().port
-const browser = await puppeteer.launch({ executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: 'new', args: ['--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader'] })
-const names = readdirSync('E:/workspace-ai/petal-map/examples').filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => f.replace('.html', ''))
+const browser = await puppeteer.launch({ executablePath: resolveChrome(), headless: 'new', args: ['--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader'] })
+const names = readdirSync(join(repoRoot, 'examples')).filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => f.replace('.html', ''))
 const MAP_SET = new Set(['map-render', 'route-planning', 'navigation', 'geolocation', 'search', 'location', 'overlays', 'planning', 'parking', 'search-domain', 'map', 'full-app', 'basic'])
 const FEATURE_SET = new Set(['route-planning', 'search', 'navigation', 'overlays', 'planning'])
 const ACTION = { 'route-planning': '#go', search: '#go', navigation: '#start', planning: '#plan', geolocation: '#once', location: '#once', parking: '#fetch', 'search-domain': '#go' }

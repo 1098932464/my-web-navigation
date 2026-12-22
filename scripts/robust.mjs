@@ -1,7 +1,8 @@
 // 稳健性/异常注入：SDK失败/定位拒绝/断网/搜索无结果/反复start-stop泄漏/i18n切换/竞态
 import puppeteer from 'puppeteer-core'
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
-const URL = 'http://localhost:5173/'
+import { resolveChrome, baseUrl } from './env.mjs'
+const CHROME = resolveChrome()
+const URL = baseUrl()
 const results = []
 const ok = (n, c, x = '') => { results.push({ n, pass: !!c }); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' | ' + x : '')) }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

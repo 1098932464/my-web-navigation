@@ -3,11 +3,12 @@
 import http from 'node:http'
 import { readFileSync, existsSync, statSync } from 'node:fs'
 import { join, extname } from 'node:path'
+import { repoRoot } from './env.mjs'
 
-const ROOT = 'E:/workspace-ai/petal-map'
+const ROOT = repoRoot
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' }
 
-export function startServer(port = 4173) {
+export function startServer(port = Number(process.env.EXAMPLES_PORT) || 4173) {
   const server = http.createServer((req, res) => {
     const path = decodeURIComponent(req.url.split('?')[0])
     const file = join(ROOT, path === '/' ? 'examples/index.html' : path)
@@ -21,5 +22,5 @@ export function startServer(port = 4173) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('serve-examples.mjs')) {
-  startServer().then(() => console.log('examples: http://localhost:4173/examples/'))
+  startServer().then((s) => console.log('examples: http://localhost:' + s.address().port + '/examples/'))
 }

@@ -1,8 +1,9 @@
 // 端到端自测：真实 Chrome 渲染驱动完整流程（首页/搜索/规划/导航/模拟转弯/手势/接近到达/退出）
 // 运行：node scripts/e2e.mjs （需 dev server 运行 + public/key.js 配置）
 import puppeteer from 'puppeteer-core'
+import { resolveChrome } from './env.mjs'
 
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+const CHROME = resolveChrome()
 const URL = process.env.E2E_URL || 'http://localhost:5173/'
 const results = []
 const ok = (n, c, extra = '') => {
