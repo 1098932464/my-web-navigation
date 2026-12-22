@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>map（地图生命周期）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js","petal-map-service/map":"../packages/service/src/domain/map.js"}}</script>
+</head><body>
+<h3>map（地图生命周期）</h3>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<div id="map"></div><button id="vec">矢量</button> <button id="ras">栅格</button> <button id="dispose">dispose</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+import { initMap, setMapSource, dispose } from 'petal-map-service/map'
+document.getElementById('code').textContent = "import { createService } from 'petal-map-service/createService'\nimport { initMap, setMapSource, dispose } from 'petal-map-service/map'"
+
+const state = { sdkState: 'loading', sdkError: '', mapReady: false, location: null, locationError: '', locating: false, watching: false, geoSupported: 'geolocation' in navigator, settings: { mapSource: 'raster', gcj02: true, autoCoord: true, filterOn: true, snapOn: true }, phase: 'plan', navi: { heading: 0, simulate: false }, signal: { accuracy: null, error: '', errorCode: 0 }, wakeLock: { supported: false, on: false, active: false }, toasts: [] }
+const svc = createService({ state })
+if (window.__keyMissing) { window.__showKeyBanner(); window.__ready = true } else {
+  await initMap(svc, document.getElementById('map'))
+  document.getElementById('vec').onclick = () => setMapSource(svc, 'vector')
+  document.getElementById('ras').onclick = () => setMapSource(svc, 'raster')
+  document.getElementById('dispose').onclick = () => dispose(svc)
+  setInterval(() => { document.getElementById('out').textContent = JSON.stringify({ sdk: state.sdkState, ready: state.mapReady, src: state.settings.mapSource }) }, 500)
+  window.__ready = true
+}
+</script></body></html>

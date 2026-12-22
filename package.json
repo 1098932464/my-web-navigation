@@ -16,8 +16,8 @@
     "e2e": "node scripts/e2e.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "docs": "node scripts/docs.mjs",
-    "examples:serve": "pnpm build:iife && node scripts/serve-examples.mjs",
-    "test:examples": "pnpm build:iife && node scripts/examples-smoke.mjs",
+    "examples:serve": "pnpm build:web:lib && pnpm build:iife && node scripts/serve-examples.mjs",
+    "test:examples": "pnpm build:web:lib && pnpm build:iife && node scripts/examples-smoke.mjs",
     "test:unit": "node scripts/unit.mjs",
     "test:robust": "node scripts/robust.mjs",
     "test": "pnpm build:service && pnpm test:unit && pnpm test:e2e && pnpm test:robust"

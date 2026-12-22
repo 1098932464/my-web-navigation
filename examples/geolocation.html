@@ -1,16 +1,32 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><title>geolocation</title>
-<script type="importmap">{"imports":{"petal-map-service/geolocation":"../packages/service/src/services/geolocation.js"}}</script>
-</head><body style="font:14px sans-serif;margin:16px">
-<h3>仅 H5 定位</h3>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>geolocation（地图定位点）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:340px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/geolocation":"../packages/service/src/services/geolocation.js","petal-map-service/hwmap":"../packages/service/src/services/hwmap.js","petal-map-service/overlays":"../packages/service/src/services/overlays.js"}}</script>
+
+</head><body>
+<h3>geolocation（地图定位点）</h3>
+<pre id="code"></pre>
+<div id="map"></div>
+
 <button id="once">单次定位</button> <button id="watch">持续 watch</button> <button id="stop">停止</button>
 <pre id="out"></pre>
 <script type="module">
 import { getCurrentPosition, startWatch, stopWatch } from 'petal-map-service/geolocation'
-const out = document.getElementById('out')
-let id = null
-document.getElementById('once').onclick = () => getCurrentPosition().then((f) => { out.textContent = JSON.stringify(f) }).catch((e) => { out.textContent = e.code + ' ' + e.messageKey })
-document.getElementById('watch').onclick = () => { id = startWatch((f) => { out.textContent = JSON.stringify(f) }, (e) => { out.textContent = e.code + ' ' + e.messageKey }) }
-document.getElementById('stop').onclick = () => stopWatch(id)
-window.__ready = true
+import { loadHWMapSdk, createMap } from 'petal-map-service/hwmap'
+import { Overlays } from 'petal-map-service/overlays'
+document.getElementById('code').textContent = "import { getCurrentPosition, startWatch, stopWatch } from 'petal-map-service/geolocation'"
+
+if (window.__keyMissing) { window.__showKeyBanner(); window.__ready = true } else {
+  await loadHWMapSdk({ apiKey: window.__HW_MAP_KEY__ })
+  const map = createMap(document.getElementById('map'), { lat: 31.8206, lng: 117.2272 }, 'raster')
+  const ov = new Overlays(map)
+  const put = (f) => { ov.setLocation(f, false, 0); map.setCenter(f); document.getElementById('out').textContent = JSON.stringify(f); window.__feature = true }
+  let id = null
+  document.getElementById('once').onclick = () => getCurrentPosition().then(put).catch((e) => { document.getElementById('out').textContent = e.code + ' ' + e.messageKey })
+  document.getElementById('watch').onclick = () => { id = startWatch(put, (e) => { document.getElementById('out').textContent = e.code + ' ' + e.messageKey }) }
+  document.getElementById('stop').onclick = () => stopWatch(id)
+  window.__ready = true
+}
 </script></body></html>

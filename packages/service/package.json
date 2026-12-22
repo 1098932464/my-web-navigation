@@ -16,6 +16,7 @@
     "./config": "./lib/config.js",
     "./utils": "./lib/utils/index.js",
     "./map": "./lib/domain/map.js",
+    "./coord": "./lib/domain/coord.js",
     "./navigation": "./lib/domain/navigation.js",
     "./location": "./lib/domain/location.js",
     "./search": "./lib/domain/search.js",

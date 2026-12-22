@@ -104,14 +104,14 @@ export function toggleAutoCoord(svc, ) {
 // 纠偏开关变化后，用同一套 displayCoord 重建所有覆盖物，保证坐标系一致
 function refreshCoordOverlays(svc, ) {
   if (svc.ctx.overlays && svc.ctx.lastFix) {
-    const p = svc.ctx.lastFix.mapCoord ? { lat: svc.ctx.lastFix.lat, lng: svc.ctx.lastFix.lng } : displayCoord(svc, svc.ctx.lastFix)
-    svc.ctx.overlays.setLocation(p, svc.state.phase === 'navigating', carScreenRot(svc, svc.state.navi.heading))
+    const p = svc.ctx.lastFix.mapCoord ? { lat: svc.ctx.lastFix.lat, lng: svc.ctx.lastFix.lng } : displayCoord(svc, svc.ctx.lastFix) 
+  if (svc.ctx.overlays) svc.ctx.overlays.setLocation(p, svc.state.phase === 'navigating', carScreenRot(svc, svc.state.navi.heading))
   }
-  if (svc.ctx.overlays && svc.state.destination) {
-    svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, svc.state.destination))
+  if (svc.ctx.overlays && svc.state.destination) { 
+  if (svc.ctx.overlays) svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, svc.state.destination))
   }
-  if (svc.state.routes.length && svc.state.phase === 'preview') {
-    svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i))
+  if (svc.state.routes.length && svc.state.phase === 'preview') { 
+  if (svc.ctx.overlays) svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i))
     fitOverview(svc, )
   }
 }

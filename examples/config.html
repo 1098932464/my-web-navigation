@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>config（配置注入/校验）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/config":"../packages/service/src/config.js","petal-map-service/createService":"../packages/service/src/createService.js"}}</script>
+</head><body>
+<h3>config（配置注入/校验）</h3>
+<p style="color:#888">纯逻辑示例，无需地图/SDK。</p>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<button id="bad">非法配置</button>
+<pre id="out"></pre>
+<script type="module">
+import { DEFAULT_CONFIG, getMapKey, SDK_URL } from 'petal-map-service/config'
+import { createService } from 'petal-map-service/createService'
+document.getElementById('code').textContent = "import { DEFAULT_CONFIG, getMapKey } from 'petal-map-service/config'\nimport { createService } from 'petal-map-service/createService'"
+
+const out = document.getElementById('out')
+out.textContent = JSON.stringify({ DEFAULT_CONFIG, keyInjected: !!window.__HW_MAP_KEY__, SDK_URL }, null, 1)
+document.getElementById('bad').onclick = () => { try { createService({ apiKey: 123 }) } catch (e) { out.textContent = 'throws ' + e.code + ' ' + e.messageKey } }
+window.__ready = true
+</script></body></html>

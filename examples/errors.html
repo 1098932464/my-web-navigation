@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>errors（错误/重试/取消）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/errors":"../packages/service/src/errors.js","petal-map-service/infra":"../packages/service/src/infra.js"}}</script>
+</head><body>
+<h3>errors（错误/重试/取消）</h3>
+<p style="color:#888">纯逻辑示例，无需地图/SDK。</p>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<button id="retry">重试演示</button> <button id="abort">取消演示</button>
+<pre id="out"></pre>
+<script type="module">
+import { PetalNavError, ERROR_CODES } from 'petal-map-service/errors'
+import { withRetry, linkAbort } from 'petal-map-service/infra'
+document.getElementById('code').textContent = "import { PetalNavError, ERROR_CODES } from 'petal-map-service/errors'\nimport { withRetry, linkAbort } from 'petal-map-service/infra'"
+
+const out = document.getElementById('out')
+document.getElementById('retry').onclick = async () => {
+  let n = 0
+  try { await withRetry(async () => { n++; if (n < 3) throw new PetalNavError(ERROR_CODES.PLAN_TIMEOUT, 'dir.timeout'); return 'ok' }, { retries: 2, base: 100 }) } catch (e) { out.textContent = 'fail ' + e.code }
+  out.textContent = 'attempts=' + n + ' result=ok'
+}
+document.getElementById('abort').onclick = () => {
+  const ac = new AbortController()
+  const p = new Promise((_, rej) => linkAbort(ac.signal, rej))
+  p.catch((e) => { out.textContent = 'aborted code=' + e.code })
+  ac.abort()
+}
+window.__ready = true
+</script></body></html>

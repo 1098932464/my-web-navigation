@@ -85,9 +85,9 @@ export function pickSearchResult(svc, site) {
   } else {
     setDestination(svc, c, site.name || '')
   }
-  if (svc.ctx.map) {
-    svc.ctx.map.setCenter(displayCoord(svc, c))
-    svc.ctx.map.setZoom(15)
+  if (svc.ctx.map) { 
+  if (svc.ctx.map) svc.ctx.map.setCenter(displayCoord(svc, c)) 
+  if (svc.ctx.map) svc.ctx.map.setZoom(15)
   }
   closeSearch(svc, )
 }

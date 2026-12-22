@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>planning（规划编排）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js","petal-map-service/planning":"../packages/service/src/domain/planning.js","petal-map-service/map":"../packages/service/src/domain/map.js","petal-map-service/hwmap":"../packages/service/src/services/hwmap.js","petal-map-service/overlays":"../packages/service/src/services/overlays.js"}}</script>
+</head><body>
+<h3>planning（规划编排）</h3>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<div id="map"></div><button id="plan">规划</button> <button id="swap">交换</button> <button id="sel">选方案2</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+import { setManualOrigin, setDestination, plan, selectRoute, swapEndpoints } from 'petal-map-service/planning'
+import { initMap } from 'petal-map-service/map'
+document.getElementById('code').textContent = "import { createService } from 'petal-map-service/createService'\nimport { setManualOrigin, setDestination, plan, selectRoute, swapEndpoints } from 'petal-map-service/planning'"
+
+const state = { phase: 'plan', mode: 'driving', routes: [], selectedRoute: 0, destination: null, manualOrigin: null, location: null, originName: '', destinationName: '', planning: false, planError: '', settings: { snapOn: true, filterOn: false, speedLimit: 120, offRouteThreshold: 50, signalThreshold: 50, vibrate: false, mapSource: 'raster', gcj02: true, autoCoord: true }, navi: { follow: true, voice: false, simulate: false, simOffset: false, speed: 0, heading: 0, offRoute: false, approachLevel: 0, remainingDistance: 0, remainingDuration: 0, eta: '', stepIndex: 0, maneuverDistance: 0, maneuverAction: 'STRAIGHT', maneuverInstruction: '', speeding: false, rerouting: false, rerouteError: '' }, signal: {}, parking: {}, wakeLock: { supported: false, on: false, active: false }, search: {}, toasts: [] }
+const svc = createService({ state })
+if (window.__keyMissing) { window.__showKeyBanner(); window.__ready = true } else {
+  await initMap(svc, document.getElementById('map'))
+  setManualOrigin(svc, { lat: 31.8206, lng: 117.2272 }, '起点')
+  setDestination(svc, { lat: 31.8606, lng: 117.2872 }, '终点')
+  document.getElementById('plan').onclick = () => plan(svc).then(() => { window.__feature = true })
+  document.getElementById('swap').onclick = () => swapEndpoints(svc)
+  document.getElementById('sel').onclick = () => selectRoute(svc, 1)
+  setInterval(() => { document.getElementById('out').textContent = JSON.stringify({ phase: state.phase, routes: state.routes.length, selected: state.selectedRoute }) }, 500)
+  window.__ready = true
+}
+</script></body></html>

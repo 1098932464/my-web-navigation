@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>web/toast + ToastHost</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"vue":"../packages/web/node_modules/vue/dist/vue.esm-browser.js","petal-map-web/toast":"../packages/web/lib/toast.js","petal-map-web/components/ToastHost":"../packages/web/lib/components/ToastHost.js","petal-map-web/store":"../packages/web/lib/store.js","petal-map-service":"../packages/service/src/index.js"}}</script>
+</head><body>
+<h3>web/toast + ToastHost</h3>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<button id="t">弹 toast</button>
+<script type="module">
+import { createApp } from 'vue'
+import { toast } from 'petal-map-web/toast'
+import ToastHost from 'petal-map-web/components/ToastHost'
+document.getElementById('code').textContent = "import { toast } from 'petal-map-web/toast'\nimport ToastHost from 'petal-map-web/components/ToastHost'"
+
+createApp(ToastHost).mount(document.getElementById('app'))
+document.getElementById('t').onclick = () => toast('你好，petal-map', 'success')
+window.__ready = true
+</script></body></html>

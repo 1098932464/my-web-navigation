@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>services（桶导出）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/services":"../packages/service/src/services/index.js"}}</script>
+</head><body>
+<h3>services（桶导出）</h3>
+<p style="color:#888">纯逻辑示例，无需地图/SDK。</p>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<pre id="out"></pre>
+<script type="module">
+import * as services from 'petal-map-service/services'
+document.getElementById('code').textContent = "import * as services from 'petal-map-service/services'"
+
+document.getElementById('out').textContent = Object.keys(services).join(', ')
+window.__ready = true
+</script></body></html>

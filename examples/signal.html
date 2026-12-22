@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>signal（信号弱判定）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js","petal-map-service/signal":"../packages/service/src/domain/signal.js"}}</script>
+</head><body>
+<h3>signal（信号弱判定）</h3>
+<p style="color:#888">纯逻辑示例，无需地图/SDK。</p>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<button id="bad">注入差精度</button> <button id="good">注入好精度</button> <button id="thr">阈值=30</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+import { evaluateSignal, setSignalThreshold } from 'petal-map-service/signal'
+document.getElementById('code').textContent = "import { createService } from 'petal-map-service/createService'\nimport { evaluateSignal, setSignalThreshold } from 'petal-map-service/signal'"
+
+const state = { watching: true, navi: { simulate: false }, settings: { signalThreshold: 50 }, signal: { weak: false, reason: '', accuracy: null, stale: false, error: '', errorCode: 0 } }
+const svc = createService({ state })
+document.getElementById('bad').onclick = () => { state.signal.accuracy = 120; evaluateSignal(svc); evaluateSignal(svc); evaluateSignal(svc) }
+document.getElementById('good').onclick = () => { state.signal.accuracy = 10; evaluateSignal(svc); evaluateSignal(svc) }
+document.getElementById('thr').onclick = () => setSignalThreshold(svc, 30)
+setInterval(() => { document.getElementById('out').textContent = JSON.stringify(state.signal) }, 400)
+window.__ready = true
+</script></body></html>

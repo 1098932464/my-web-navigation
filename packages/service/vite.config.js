@@ -11,6 +11,7 @@ const entry = {
   'domain/context': 'src/domain/context.js',
   'domain/coord': 'src/domain/coord.js',
   'domain/map': 'src/domain/map.js',
+  'domain/coord': 'src/domain/coord.js',
   'domain/location': 'src/domain/location.js',
   'domain/navigation': 'src/domain/navigation.js',
   'domain/planning': 'src/domain/planning.js',

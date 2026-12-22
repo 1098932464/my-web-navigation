@@ -26,3 +26,6 @@ dist-iife
 
 .ex-*.png
 
+
+/*.png
+

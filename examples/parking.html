@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>parking（附近停车场）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js","petal-map-service/parking":"../packages/service/src/domain/parking.js","petal-map-service/map":"../packages/service/src/domain/map.js","petal-map-service/planning":"../packages/service/src/domain/planning.js"}}</script>
+</head><body>
+<h3>parking（附近停车场）</h3>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<div id="map"></div><button id="fetch">搜停车场</button> <button id="open">打开列表</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+import { fetchParking, openParking, pickParking } from 'petal-map-service/parking'
+import { initMap } from 'petal-map-service/map'
+import { setManualOrigin, setDestination } from 'petal-map-service/planning'
+document.getElementById('code').textContent = "import { createService } from 'petal-map-service/createService'\nimport { fetchParking, openParking, pickParking } from 'petal-map-service/parking'"
+
+const state = { phase: 'navigating', mode: 'driving', routes: [], selectedRoute: 0, destination: { lat: 31.8606, lng: 117.2872 }, manualOrigin: { lat: 31.8206, lng: 117.2272 }, location: null, settings: { snapOn: true, filterOn: false, speedLimit: 120, offRouteThreshold: 50, signalThreshold: 50, vibrate: false, mapSource: 'raster', gcj02: true, autoCoord: true }, navi: { follow: true, voice: false, simulate: false, simOffset: false, speed: 0, heading: 0, offRoute: false, approachLevel: 0, remainingDistance: 800, remainingDuration: 100, eta: '', stepIndex: 0, maneuverDistance: 0, maneuverAction: 'STRAIGHT', maneuverInstruction: '', speeding: false, rerouting: false, rerouteError: '' }, signal: {}, parking: { available: false, open: false, loading: false, fetched: false, dismissed: false, error: '', results: [] }, wakeLock: { supported: false, on: false, active: false }, search: {}, toasts: [] }
+const svc = createService({ state })
+if (window.__keyMissing) { window.__showKeyBanner(); window.__ready = true } else {
+  await initMap(svc, document.getElementById('map'))
+  document.getElementById('fetch').onclick = () => fetchParking(svc)
+  document.getElementById('open').onclick = () => openParking(svc)
+  setInterval(() => { document.getElementById('out').textContent = JSON.stringify({ n: state.parking.results.length, err: state.parking.error, open: state.parking.open }) }, 500)
+  window.__ready = true
+}
+</script></body></html>

@@ -100,9 +100,9 @@ async function continueWithNewDestination(svc, ) {
     })
     svc.state.routes = result.routes.map((r, i) => buildRoute(r, i))
     svc.state.selectedRoute = 0
-    resetNaviTracking(svc, svc.state.routes[0])
-    svc.ctx.overlays.drawRoutes(svc.state.routes, 0, (i) => selectRoute(svc, i), { onlySelected: true })
-    if (svc.ctx.overlays) svc.ctx.overlays.clearPassed()
+    resetNaviTracking(svc, svc.state.routes[0]) 
+  if (svc.ctx.overlays) svc.ctx.overlays.drawRoutes(svc.state.routes, 0, (i) => selectRoute(svc, i), { onlySelected: true })
+  if (svc.ctx.overlays) svc.ctx.overlays.clearPassed()
     svc.ctx.lastPassedAt = 0
     svc.emit('notify', { key: 'svc.parkingSwitch', type: 'success' })
     svc.emit('announce', { key: 'svc.parkingSwitch', priority: true })

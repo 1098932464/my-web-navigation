@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>web/components（逐个引入）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"vue":"../packages/web/node_modules/vue/dist/vue.esm-browser.js","petal-map-web/components/UiIcon":"../packages/web/lib/components/UiIcon.js","petal-map-web/components/ManeuverIcon":"../packages/web/lib/components/ManeuverIcon.js","petal-map-web/components/ToastHost":"../packages/web/lib/components/ToastHost.js","petal-map-web/store":"../packages/web/lib/store.js","petal-map-service":"../packages/service/src/index.js"}}</script>
+</head><body>
+<h3>web/components（逐个引入）</h3>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<div id="icons" style="display:flex;gap:12px"></div>
+<script type="module">
+import { createApp, h } from 'vue'
+import UiIcon from 'petal-map-web/components/UiIcon'
+import ManeuverIcon from 'petal-map-web/components/ManeuverIcon'
+document.getElementById('code').textContent = "import UiIcon from 'petal-map-web/components/UiIcon'\nimport ManeuverIcon from 'petal-map-web/components/ManeuverIcon'"
+
+createApp({ render: () => [h(UiIcon, { name: 'search', size: 28 }), h(UiIcon, { name: 'settings', size: 28 }), h(ManeuverIcon, { action: 'TURN_RIGHT', size: 40 })] }).mount(document.getElementById('icons'))
+window.__ready = true
+</script></body></html>

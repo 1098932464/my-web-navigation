@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>coord（坐标纠偏）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js","petal-map-service/coord":"../packages/service/src/domain/coord.js"}}</script>
+</head><body>
+<h3>coord（坐标纠偏）</h3>
+<p style="color:#888">纯逻辑示例，无需地图/SDK。</p>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<button id="tog">切换纠偏</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+import { displayCoord, fromMapCoord, coordEnabled } from 'petal-map-service/coord'
+document.getElementById('code').textContent = "import { createService } from 'petal-map-service/createService'\nimport { displayCoord, fromMapCoord, coordEnabled } from 'petal-map-service/coord'"
+
+const state = { settings: { gcj02: true, autoCoord: true } }
+const svc = createService({ state })
+const wgs = { lat: 31.8206, lng: 117.2272 }
+const showIt = () => { const m = displayCoord(svc, wgs); document.getElementById('out').textContent = JSON.stringify({ enabled: coordEnabled(svc), wgs, map: m, back: fromMapCoord(svc, m) }, null, 1) }
+document.getElementById('tog').onclick = () => { state.settings.autoCoord = false; state.settings.gcj02 = !state.settings.gcj02; showIt() }
+showIt()
+window.__ready = true
+</script></body></html>

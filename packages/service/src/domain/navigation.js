@@ -30,12 +30,12 @@ export function startNavi(svc, ) {
   svc.ctx.mapHeading = geo.tangentAtProgress(route.points, route.cum, 0) || 0
   svc.ctx.lastMapHeadingTs = 0
   if (svc.ctx.map) {
-    const p = svc.state.location ? displayCoord(svc, svc.state.location) : route.points[0]
-    svc.ctx.map.setCenter(p)
-    svc.ctx.map.setZoom(NAVI_DEFAULTS.followZoom)
-    svc.ctx.map.setHeading(mapTargetHeading(svc, ))
-  }
-  svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i), { onlySelected: true })
+    const p = svc.state.location ? displayCoord(svc, svc.state.location) : route.points[0] 
+  if (svc.ctx.map) svc.ctx.map.setCenter(p) 
+  if (svc.ctx.map) svc.ctx.map.setZoom(NAVI_DEFAULTS.followZoom) 
+  if (svc.ctx.map) svc.ctx.map.setHeading(mapTargetHeading(svc, ))
+  } 
+  if (svc.ctx.overlays) svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i), { onlySelected: true })
   svc.emit('announce', { key: 'svc.startSpeak', params: { dist: fmtDistance(route.totalDistance), dur: fmtDuration(route.totalDuration) }, priority: true })
   if (svc.state.navi.simulate) startSimulation(svc, )
 }
@@ -55,8 +55,8 @@ export function stopNavi(svc, ) {
   svc.state.navi.offRoute = false
   svc.state.navi.rerouting = false
   svc.ctx.offRouteCount = 0
-  if (svc.ctx.map) svc.ctx.map.setHeading(0)
-  svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i))
+  if (svc.ctx.map) svc.ctx.map.setHeading(0) 
+  if (svc.ctx.overlays) svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i))
   fitOverview(svc, )
 }
 
@@ -75,11 +75,11 @@ export function finishArrival(svc, ) {
   svc.state.routes = []
   svc.state.navi.offRoute = false
   if (svc.ctx.overlays) svc.ctx.overlays.clearRoutes()
-  if (svc.ctx.map) {
-    svc.ctx.map.setHeading(0)
-    if (svc.state.destination) {
-      svc.ctx.map.setCenter(displayCoord(svc, svc.state.destination))
-      svc.ctx.map.setZoom(15)
+  if (svc.ctx.map) { 
+  if (svc.ctx.map) svc.ctx.map.setHeading(0)
+    if (svc.state.destination) { 
+  if (svc.ctx.map) svc.ctx.map.setCenter(displayCoord(svc, svc.state.destination)) 
+  if (svc.ctx.map) svc.ctx.map.setZoom(15)
     }
   }
 }
@@ -93,10 +93,10 @@ export function backToNavi(svc, ) {
   svc.state.navi.follow = true
   svc.ctx.userInteracting = false
   if (svc.ctx.map && svc.ctx.lastFix) {
-    const p = svc.ctx.lastFix.mapCoord ? { lat: svc.ctx.lastFix.lat, lng: svc.ctx.lastFix.lng } : displayCoord(svc, svc.ctx.lastFix)
-    svc.ctx.map.setCenter(p)
-    svc.ctx.map.setZoom(NAVI_DEFAULTS.followZoom)
-    svc.ctx.map.setHeading(mapTargetHeading(svc, ))
+    const p = svc.ctx.lastFix.mapCoord ? { lat: svc.ctx.lastFix.lat, lng: svc.ctx.lastFix.lng } : displayCoord(svc, svc.ctx.lastFix) 
+  if (svc.ctx.map) svc.ctx.map.setCenter(p) 
+  if (svc.ctx.map) svc.ctx.map.setZoom(NAVI_DEFAULTS.followZoom) 
+  if (svc.ctx.map) svc.ctx.map.setHeading(mapTargetHeading(svc, ))
   }
 }
 
@@ -194,7 +194,7 @@ export function updateNavigation(svc, p, fix, centerP) {
       const head = geo.pointAtProgress(route.points, route.cum, near.progress)
       const slice = route.points.slice(0, near.index + 1)
       slice.push(head)
-      if (svc.ctx.overlays) svc.ctx.overlays.setPassed(slice)
+  if (svc.ctx.overlays) svc.ctx.overlays.setPassed(slice)
     }
 
     let si = route.steps.findIndex((s) => route.cum[s.endIndex] >= near.progress - 1e-6)
@@ -239,7 +239,7 @@ export function updateNavigation(svc, p, fix, centerP) {
     const tau = Math.abs(dh) > 30 ? MAP_HEADING_TAU.turn : MAP_HEADING_TAU.straight
     const alpha = Math.min(1, Math.max(0.3, 1 - Math.exp(-dt / tau)))
     svc.ctx.mapHeading = geo.lerpAngle(svc.ctx.mapHeading, targetH, alpha)
-    if (svc.ctx.map) svc.ctx.map.setHeading(mapTargetHeading(svc, ))
+  if (svc.ctx.map) svc.ctx.map.setHeading(mapTargetHeading(svc, ))
   }
   // 运行时旋转能力检测：setHeading 后 getHeading 不收敛 => 浏览器不支持（如部分 iOS Safari），
   // 诚实降级朝北 + 车标指行进，避免"地图不转却车标朝上"的错位
@@ -249,16 +249,16 @@ export function updateNavigation(svc, p, fix, centerP) {
       if (!svc.ctx.map || !headingUpActive(svc, )) return
       const got = svc.ctx.map.getHeading()
       if (Math.abs(((got - svc.ctx.mapHeading + 540) % 360) - 180) > 5) {
-        svc.ctx.rotateSupported = false
-        svc.ctx.map.setHeading(0)
+        svc.ctx.rotateSupported = false 
+  if (svc.ctx.map) svc.ctx.map.setHeading(0)
         svc.emit('notify', { key: 'svc.rotateUnsupported', type: 'info', duration: 5000 })
       }
     }, 900)
   }
 
   // 跟随模式
-  if (svc.state.navi.follow && svc.ctx.map && !svc.ctx.userInteracting) {
-    svc.ctx.map.setCenter(centerP || p)
+  if (svc.state.navi.follow && svc.ctx.map && !svc.ctx.userInteracting) { 
+  if (svc.ctx.map) svc.ctx.map.setCenter(centerP || p)
     // 跟随激活时自动维持导航近景级别（高速略放宽）；手动拖拽/捏合暂停跟随时不抢 zoom
     const targetZoom = svc.state.navi.speed > 25 ? NAVI_DEFAULTS.followZoom - 1 : NAVI_DEFAULTS.followZoom
     if (Math.abs(svc.ctx.map.getZoom() - targetZoom) > 0.5) svc.ctx.map.setZoom(targetZoom)
@@ -310,9 +310,9 @@ export async function reroute(svc, force = false) {
     svc.state.routes = result.routes.map((r, i) => buildRoute(r, i))
     svc.state.selectedRoute = 0
     const route = svc.state.routes[0]
-    resetNaviTracking(svc, route)
-    svc.ctx.overlays.drawRoutes(svc.state.routes, 0, (i) => selectRoute(svc, i), { onlySelected: true })
-    if (svc.ctx.overlays) svc.ctx.overlays.clearPassed()
+    resetNaviTracking(svc, route) 
+  if (svc.ctx.overlays) svc.ctx.overlays.drawRoutes(svc.state.routes, 0, (i) => selectRoute(svc, i), { onlySelected: true })
+  if (svc.ctx.overlays) svc.ctx.overlays.clearPassed()
     svc.ctx.lastPassedAt = 0
     svc.emit('notify', { key: 'svc.rerouted', type: 'success' })
     svc.emit('announce', { key: 'svc.rerouted', priority: true })
@@ -339,10 +339,10 @@ function arrive(svc, ) {
   svc.emit('notify', { key: 'svc.arrived', type: 'success', duration: 4000 })
   vibrate(svc, [200, 100, 200])
   releaseWake(svc, )
-  if (svc.ctx.map && svc.state.destination) {
-    svc.ctx.map.setCenter(displayCoord(svc, svc.state.destination))
-    svc.ctx.map.setZoom(16)
-    svc.ctx.map.setHeading(0)
+  if (svc.ctx.map && svc.state.destination) { 
+  if (svc.ctx.map) svc.ctx.map.setCenter(displayCoord(svc, svc.state.destination)) 
+  if (svc.ctx.map) svc.ctx.map.setZoom(16) 
+  if (svc.ctx.map) svc.ctx.map.setHeading(0)
   }
 }
 

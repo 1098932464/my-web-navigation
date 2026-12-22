@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>search（搜索编排）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js","petal-map-service/search":"../packages/service/src/domain/search.js","petal-map-service/map":"../packages/service/src/domain/map.js"}}</script>
+</head><body>
+<h3>search（搜索编排）</h3>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<div id="map"></div><input id="q" value="合肥南站"> <button id="go">doSearch</button> <button id="pick">选第一条</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+import { openSearch, doSearch, pickSearchResult, setCurrentAs } from 'petal-map-service/search'
+import { initMap } from 'petal-map-service/map'
+document.getElementById('code').textContent = "import { createService } from 'petal-map-service/createService'\nimport { openSearch, doSearch, pickSearchResult } from 'petal-map-service/search'"
+
+const state = { phase: 'plan', mode: 'driving', routes: [], selectedRoute: 0, destination: null, manualOrigin: null, location: null, originName: '', destinationName: '', planning: false, planError: '', settings: { snapOn: true, filterOn: false, speedLimit: 120, offRouteThreshold: 50, signalThreshold: 50, vibrate: false, mapSource: 'raster', gcj02: true, autoCoord: true }, navi: { follow: true, voice: false, simulate: false, simOffset: false, speed: 0, heading: 0, offRoute: false, approachLevel: 0, remainingDistance: 0, remainingDuration: 0, eta: '', stepIndex: 0, maneuverDistance: 0, maneuverAction: 'STRAIGHT', maneuverInstruction: '', speeding: false, rerouting: false, rerouteError: '' }, signal: {}, parking: {}, wakeLock: { supported: false, on: false, active: false }, search: { open: false, target: 'dest', query: '', results: [], searching: false, error: '' }, toasts: [] }
+const svc = createService({ state })
+if (window.__keyMissing) { window.__showKeyBanner(); window.__ready = true } else {
+  await initMap(svc, document.getElementById('map'))
+  openSearch(svc, 'dest')
+  document.getElementById('go').onclick = () => doSearch(svc, document.getElementById('q').value)
+  document.getElementById('pick').onclick = () => { if (state.search.results[0]) pickSearchResult(svc, state.search.results[0]) }
+  setInterval(() => { document.getElementById('out').textContent = JSON.stringify({ n: state.search.results.length, err: state.search.error, dest: state.destinationName }) }, 500)
+  window.__ready = true
+}
+</script></body></html>

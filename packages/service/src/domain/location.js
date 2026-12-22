@@ -25,9 +25,9 @@ export async function refreshLocation(svc, center = true) {
   try {
     const fix = await geoSvc.getCurrentPosition()
     applyFix(svc, fix)
-    if (center && svc.ctx.map) {
-      svc.ctx.map.setCenter(displayCoord(svc, fix))
-      svc.ctx.map.setZoom(15)
+    if (center && svc.ctx.map) { 
+  if (svc.ctx.map) svc.ctx.map.setCenter(displayCoord(svc, fix)) 
+  if (svc.ctx.map) svc.ctx.map.setZoom(15)
       svc.ctx.centeredOnLocation = true
     }
     svc.emit('notify', { key: 'loc.success', type: 'success' })
@@ -99,12 +99,12 @@ export function applyFix(svc, fix) {
       const heading = info.heading != null ? info.heading : 0
       svc.state.navi.heading = heading
       // icon.rotation 屏幕相对：车头朝上取 0（地图已转 heading），朝北取 heading
-      if (svc.ctx.overlays) svc.ctx.overlays.setLocation(info.point, svc.state.phase === 'navigating', carScreenRot(svc, heading))
+  if (svc.ctx.overlays) svc.ctx.overlays.setLocation(info.point, svc.state.phase === 'navigating', carScreenRot(svc, heading))
       if (svc.state.phase === 'navigating') {
         updateNavigation(svc, p, fix, info.point)
-      } else if (!svc.ctx.centeredOnLocation && svc.ctx.map && svc.state.phase === 'plan') {
-        svc.ctx.map.setCenter(info.point)
-        svc.ctx.map.setZoom(15)
+      } else if (!svc.ctx.centeredOnLocation && svc.ctx.map && svc.state.phase === 'plan') { 
+  if (svc.ctx.map) svc.ctx.map.setCenter(info.point) 
+  if (svc.ctx.map) svc.ctx.map.setZoom(15)
         svc.ctx.centeredOnLocation = true
       }
     }
@@ -118,9 +118,9 @@ export function applyFix(svc, fix) {
   if (svc.ctx.overlays) svc.ctx.overlays.setLocation(p, svc.state.phase === 'navigating', carScreenRot(svc, heading))
   if (svc.state.phase === 'navigating') {
     updateNavigation(svc, p, fix, p)
-  } else if (!svc.ctx.centeredOnLocation && svc.ctx.map && svc.state.phase === 'plan') {
-    svc.ctx.map.setCenter(p)
-    svc.ctx.map.setZoom(15)
+  } else if (!svc.ctx.centeredOnLocation && svc.ctx.map && svc.state.phase === 'plan') { 
+  if (svc.ctx.map) svc.ctx.map.setCenter(p) 
+  if (svc.ctx.map) svc.ctx.map.setZoom(15)
     svc.ctx.centeredOnLocation = true
   }
 }

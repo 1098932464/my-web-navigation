@@ -66,29 +66,29 @@ function bindMapEvents(svc, ) {
   const pauseFollow = () => {
     if (svc.state.phase === 'navigating' && Date.now() > svc.ctx.followProtectUntil) svc.state.navi.follow = false
   }
-  // 单纯按下只标记交互（暂停回中/回正），不立即暂停跟随；真实拖拽才暂停
-  svc.ctx.map.on('pointerdown', () => {
+  // 单纯按下只标记交互（暂停回中/回正），不立即暂停跟随；真实拖拽才暂停 
+  if (svc.ctx.map) svc.ctx.map.on('pointerdown', () => {
     svc.ctx.userInteracting = true
-  })
-  svc.ctx.map.on('pointerdrag', () => {
+  }) 
+  if (svc.ctx.map) svc.ctx.map.on('pointerdrag', () => {
     svc.ctx.userInteracting = true
     pauseFollow()
   })
   const endInteract = () => {
     svc.ctx.userInteracting = false
     settleHeading(svc, )
-  }
-  svc.ctx.map.on('pointerup', endInteract)
-  svc.ctx.map.on('pointercancel', endInteract)
+  } 
+  if (svc.ctx.map) svc.ctx.map.on('pointerup', endInteract) 
+  if (svc.ctx.map) svc.ctx.map.on('pointercancel', endInteract)
   // 捏合缩放（用户交互中）暂停跟随；程序化 setZoom 不暂停
-  if (typeof svc.ctx.map.onZoomChanged === 'function') {
-    svc.ctx.map.onZoomChanged(() => {
+  if (typeof svc.ctx.map.onZoomChanged === 'function') { 
+  if (svc.ctx.map) svc.ctx.map.onZoomChanged(() => {
       if (svc.ctx.userInteracting) pauseFollow()
     })
   }
   // 朝北锁定：导航期间无论是否手势都立即回正（严格朝北）；非导航手势期间暂不回正、松手回正
-  if (typeof svc.ctx.map.onHeadingChanged === 'function') {
-    svc.ctx.map.onHeadingChanged(() => {
+  if (typeof svc.ctx.map.onHeadingChanged === 'function') { 
+  if (svc.ctx.map) svc.ctx.map.onHeadingChanged(() => {
       const h = svc.ctx.map.getHeading()
       if (headingUpActive(svc, )) {
         // 车头朝上：旋转由航向自动控制，手动旋转偏离目标立即拉回（等效禁用手动旋转）
@@ -99,8 +99,8 @@ function bindMapEvents(svc, ) {
       // 仅非导航阶段锁北；导航期车头朝上由上面的切线目标控制，绝不拉回 0
       if (h !== 0 && (svc.state.phase === 'navigating' || !svc.ctx.userInteracting)) svc.ctx.map.setHeading(0)
     })
-  }
-  svc.ctx.map.on('singleclick', (e) => {
+  } 
+  if (svc.ctx.map) svc.ctx.map.on('singleclick', (e) => {
     if (svc.state.phase !== 'plan') return
     try {
       const ll = window.HWMapJsSDK.HWMapUtils.epsgToLatLng(e.coordinate)
@@ -114,8 +114,8 @@ function bindMapEvents(svc, ) {
 }
 
 function settleHeading(svc, ) {
-  if (!svc.ctx.map) return
-  svc.ctx.map.setHeading(mapTargetHeading(svc, ))
+  if (!svc.ctx.map) return 
+  if (svc.ctx.map) svc.ctx.map.setHeading(mapTargetHeading(svc, ))
 }
 
 // sourceType 仅建图时生效，切换矢量/栅格需重建地图并恢复覆盖物
@@ -125,17 +125,17 @@ function rebuildMap(svc, ) {
   const zoom = svc.ctx.map ? svc.ctx.map.getZoom() : 12
   if (svc.ctx.overlays) svc.ctx.overlays.clearAll()
   if (svc.ctx.map && typeof svc.ctx.map.destroy === 'function') svc.ctx.map.destroy()
-  svc.ctx.map = createMap(svc.ctx.mapDiv, center, svc.state.settings.mapSource)
-  svc.ctx.map.setZoom(zoom)
+  svc.ctx.map = createMap(svc.ctx.mapDiv, center, svc.state.settings.mapSource) 
+  if (svc.ctx.map) svc.ctx.map.setZoom(zoom)
   svc.ctx.overlays = new Overlays(svc.ctx.map)
   bindMapEvents(svc, )
   if (svc.ctx.lastFix) {
-    const p = svc.ctx.lastFix.mapCoord ? { lat: svc.ctx.lastFix.lat, lng: svc.ctx.lastFix.lng } : displayCoord(svc, svc.ctx.lastFix)
-    svc.ctx.overlays.setLocation(p, svc.state.phase === 'navigating', carScreenRot(svc, svc.state.navi.heading))
+    const p = svc.ctx.lastFix.mapCoord ? { lat: svc.ctx.lastFix.lat, lng: svc.ctx.lastFix.lng } : displayCoord(svc, svc.ctx.lastFix) 
+  if (svc.ctx.overlays) svc.ctx.overlays.setLocation(p, svc.state.phase === 'navigating', carScreenRot(svc, svc.state.navi.heading))
   }
   if (svc.state.destination) svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, svc.state.destination))
-  if (svc.state.routes.length) {
-    svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i), { onlySelected: svc.state.phase === 'navigating' })
+  if (svc.state.routes.length) { 
+  if (svc.ctx.overlays) svc.ctx.overlays.drawRoutes(svc.state.routes, svc.state.selectedRoute, (i) => selectRoute(svc, i), { onlySelected: svc.state.phase === 'navigating' })
   }
   // 重建地图会丢失 heading：导航期恢复车头朝上切线航向，非导航朝北
   if (isHeadingUp(svc, )) svc.ctx.map.setHeading(mapTargetHeading(svc, ))

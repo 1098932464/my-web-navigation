@@ -1,24 +1,33 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><title>search</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>search（地图标搜索结果）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:340px;border:1px solid #ccc}</style>
 <script src="../packages/web/public/key.js"></script>
 <script src="./key-banner.js"></script>
 <script type="importmap">{"imports":{"petal-map-service/search-service":"../packages/service/src/services/search.js","petal-map-service/hwmap":"../packages/service/src/services/hwmap.js"}}</script>
-</head><body style="font:14px sans-serif;margin:16px">
-<h3>仅地点搜索</h3>
-<input id="q" value="合肥南站"> <button id="go">搜索</button>
+
+</head><body>
+<h3>search（地图标搜索结果）</h3>
+<pre id="code"></pre>
+<div id="map"></div>
+
+<input id="q" value="合肥南站"> <button id="go">搜索并标点</button>
 <ul id="list"></ul>
 <script type="module">
 import { search } from 'petal-map-service/search-service'
-import { loadHWMapSdk } from 'petal-map-service/hwmap'
-if (window.__keyMissing) {
-  window.__showKeyBanner()
-  window.__ready = true
-} else {
-  await loadHWMapSdk({ apiKey: window.__HW_MAP_KEY__ })
+import { loadHWMapSdk, createMap } from 'petal-map-service/hwmap'
+document.getElementById('code').textContent = "import { search } from 'petal-map-service/search-service'"
+
+if (window.__keyMissing) { window.__showKeyBanner(); window.__ready = true } else {
+  const sdk = await loadHWMapSdk({ apiKey: window.__HW_MAP_KEY__ })
+  const map = createMap(document.getElementById('map'), { lat: 31.8206, lng: 117.2272 }, 'raster')
+  let markers = []
   document.getElementById('go').onclick = async () => {
     const list = await search(document.getElementById('q').value)
-    document.getElementById('list').innerHTML = list.map((s) => `<li>${s.name} · ${s.address}</li>`).join('') || '<li>无结果</li>'
-    window.__ready = true
+    markers.forEach((m) => m.setMap(null)); markers = []
+    list.forEach((s) => markers.push(new sdk.HWMarker({ map, position: { lat: s.lat, lng: s.lng } })))
+    if (list[0]) map.setCenter({ lat: list[0].lat, lng: list[0].lng })
+    document.getElementById('list').innerHTML = list.map((s) => '<li>' + s.name + ' · ' + s.address + '</li>').join('') || '<li>无结果</li>'
+    window.__feature = true
   }
   window.__ready = true
 }

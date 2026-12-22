@@ -1,11 +1,15 @@
 // 逐示例独立引入 smoke：http 服务 + headless 断言 __ready 且无未捕获错误
 import puppeteer from 'puppeteer-core'
 import { startServer } from './serve-examples.mjs'
+import { readdirSync } from 'node:fs'
 
 const server = await startServer(0)
 const port = server.address().port
 const browser = await puppeteer.launch({ executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: 'new', args: ['--no-sandbox', '--disable-gpu', '--enable-unsafe-swiftshader'] })
-const names = ['map-render', 'route-planning', 'geolocation', 'search', 'navigation', 'overlays', 'speech', 'wakelock', 'i18n', 'utils-geo', 'full-app']
+const names = readdirSync('E:/workspace-ai/petal-map/examples').filter((f) => f.endsWith('.html') && f !== 'index.html').map((f) => f.replace('.html', ''))
+const MAP_SET = new Set(['map-render', 'route-planning', 'navigation', 'geolocation', 'search', 'location', 'overlays', 'planning', 'parking', 'search-domain', 'map', 'full-app', 'basic'])
+const FEATURE_SET = new Set(['route-planning', 'search', 'navigation', 'overlays', 'planning'])
+const ACTION = { 'route-planning': '#go', search: '#go', navigation: '#start', planning: '#plan', geolocation: '#once', location: '#once', parking: '#fetch', 'search-domain': '#go' }
 let pass = 0, fail = 0
 for (const n of names) {
   const p = await browser.newPage()
@@ -19,9 +23,19 @@ for (const n of names) {
     ready = true
   } catch { /* ready false */ }
   const okRun = ready && errs.length === 0
-  okRun ? pass++ : fail++
-  console.log((okRun ? 'PASS ' : 'FAIL ') + n + (errs.length ? ' | ' + errs.join(';') : ''))
-  if (['map-render', 'overlays', 'full-app', 'navigation'].includes(n)) await p.screenshot({ path: `E:/workspace-ai/petal-map/.ex-${n}.png` })
+  let extra = ''
+  let mapOk = true
+  if (ready && MAP_SET.has(n)) {
+    if (ACTION[n]) { const el = await p.$(ACTION[n]); if (el) await el.click() }
+    await new Promise((r) => setTimeout(r, 3500))
+    const st = await p.evaluate(() => ({ canvas: document.querySelectorAll('canvas').length, feature: !!window.__feature }))
+    mapOk = st.canvas > 0 && (!FEATURE_SET.has(n) || st.feature)
+    extra = ' canvas=' + st.canvas + ' feature=' + st.feature
+    await p.screenshot({ path: `E:/workspace-ai/petal-map/.ex-${n}.png` })
+  }
+  const okAll = okRun && mapOk
+  okAll ? pass++ : fail++
+  console.log((okAll ? 'PASS ' : 'FAIL ') + n + extra + (errs.length ? ' | ' + errs.join(';') : ''))
   await p.close()
 }
 await browser.close()

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>web/store（vue 响应式状态）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"vue":"../packages/web/node_modules/vue/dist/vue.esm-browser.js","petal-map-web/store":"../packages/web/src/store.js","petal-map-service":"../packages/service/src/index.js"}}</script>
+</head><body>
+<h3>web/store（vue 响应式状态）</h3>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<button id="mut">改 locale</button>
+<pre id="out"></pre>
+<script type="module">
+import { store } from 'petal-map-web/store'
+document.getElementById('code').textContent = "import { store } from 'petal-map-web/store'"
+
+document.getElementById('mut').onclick = () => { store.locale = store.locale === 'zh-CN' ? 'en-US' : 'zh-CN' }
+setInterval(() => { document.getElementById('out').textContent = JSON.stringify({ locale: store.locale, phase: store.phase, offline: store.offline }) }, 400)
+window.__ready = true
+</script></body></html>

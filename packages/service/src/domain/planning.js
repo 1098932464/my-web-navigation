@@ -18,8 +18,8 @@ export function setDestination(svc, latlng, name = '') {
   svc.state.destination = { lat: latlng.lat, lng: latlng.lng }
   svc.state.destinationName = name
   resetParking(svc, )
-  if (svc.ctx.overlays) {
-    svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, svc.state.destination))
+  if (svc.ctx.overlays) { 
+  if (svc.ctx.overlays) svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, svc.state.destination))
   }
   maybePlan(svc, )
 }
@@ -56,8 +56,8 @@ export function setMode(svc, mode) {
 export function setManualOrigin(svc, latlng, name = '') {
   svc.state.manualOrigin = latlng ? { lat: latlng.lat, lng: latlng.lng } : null
   svc.state.originName = latlng ? name : ''
-  if (svc.ctx.overlays && svc.state.destination) {
-    svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, svc.state.destination))
+  if (svc.ctx.overlays && svc.state.destination) { 
+  if (svc.ctx.overlays) svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, svc.state.destination))
   }
   maybePlan(svc, )
 }
@@ -84,8 +84,8 @@ export function swapEndpoints(svc, ) {
   svc.state.destination = o ? { lat: o.lat, lng: o.lng } : null
   svc.state.destinationName = o ? oName || '' : ''
   resetParking(svc, )
-  if (svc.ctx.overlays) {
-    svc.ctx.overlays.setEndpoints(originDisplay(svc, ), svc.state.destination ? displayCoord(svc, svc.state.destination) : null)
+  if (svc.ctx.overlays) { 
+  if (svc.ctx.overlays) svc.ctx.overlays.setEndpoints(originDisplay(svc, ), svc.state.destination ? displayCoord(svc, svc.state.destination) : null)
   }
   maybePlan(svc, )
   svc.emit('notify', { key: 'plan.swapped' })
@@ -139,9 +139,9 @@ export async function plan(svc, ) {
     if (seq !== svc.ctx.planSeq) return // 旧响应不覆盖新结果
     svc.state.routes = result.routes.map((r, i) => buildRoute(r, i))
     svc.state.selectedRoute = 0
-    svc.state.phase = 'preview'
-    svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, svc.state.destination))
-    svc.ctx.overlays.drawRoutes(svc.state.routes, 0, (i) => selectRoute(svc, i))
+    svc.state.phase = 'preview' 
+  if (svc.ctx.overlays) svc.ctx.overlays.setEndpoints(originDisplay(svc, ), displayCoord(svc, svc.state.destination)) 
+  if (svc.ctx.overlays) svc.ctx.overlays.drawRoutes(svc.state.routes, 0, (i) => selectRoute(svc, i))
     fitOverview(svc, )
     svc.emit('notify', { key: 'plan.planned', params: { n: svc.state.routes.length }, type: 'success' })
   } catch (e) {
@@ -161,8 +161,8 @@ export async function plan(svc, ) {
 export function selectRoute(svc, i) {
   if (svc.state.phase === 'navigating') return
   if (i < 0 || i >= svc.state.routes.length) return
-  svc.state.selectedRoute = i
-  svc.ctx.overlays.drawRoutes(svc.state.routes, i, (i) => selectRoute(svc, i))
+  svc.state.selectedRoute = i 
+  if (svc.ctx.overlays) svc.ctx.overlays.drawRoutes(svc.state.routes, i, (i) => selectRoute(svc, i))
 }
 
 /**
@@ -173,16 +173,16 @@ export function fitOverview(svc, ) {
   const route = svc.state.routes[svc.state.selectedRoute]
   if (!route || !svc.ctx.map) return
   try {
-    if (typeof svc.ctx.map.setFitView === 'function') {
-      svc.ctx.map.setFitView(route.points, { padding: [150, 40, 260, 40], maxZoom: 16 })
+    if (typeof svc.ctx.map.setFitView === 'function') { 
+  if (svc.ctx.map) svc.ctx.map.setFitView(route.points, { padding: [150, 40, 260, 40], maxZoom: 16 })
       return
     }
   } catch {
     /* 回退 fitBounds */
   }
-  try {
-    svc.ctx.map.fitBounds(route.bounds)
-    svc.ctx.map.zoomOut()
+  try { 
+  if (svc.ctx.map) svc.ctx.map.fitBounds(route.bounds) 
+  if (svc.ctx.map) svc.ctx.map.zoomOut()
   } catch {
     /* noop */
   }

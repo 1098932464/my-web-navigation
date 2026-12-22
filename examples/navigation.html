@@ -1,24 +1,40 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><title>navigation</title>
-<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js","petal-map-service/navigation":"../packages/service/src/domain/navigation.js","petal-map-service/utils":"../packages/service/src/utils/index.js"}}</script>
-</head><body style="font:14px sans-serif;margin:16px">
-<h3>仅导航状态机 + 模拟（无地图 UI）</h3>
-<button id="start">开始导航</button> <button id="sim">模拟</button> <button id="stop">退出</button>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>navigation（地图车标+路线+模拟移动）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:340px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js","petal-map-service/navigation":"../packages/service/src/domain/navigation.js","petal-map-service/hwmap":"../packages/service/src/services/hwmap.js","petal-map-service/overlays":"../packages/service/src/services/overlays.js","petal-map-service/utils":"../packages/service/src/utils/index.js"}}</script>
+
+</head><body>
+<h3>navigation（地图车标+路线+模拟移动）</h3>
+<pre id="code"></pre>
+<div id="map"></div>
+
+<button id="start">开始导航</button> <button id="sim">模拟移动</button> <button id="stop">退出</button>
 <pre id="out"></pre>
 <script type="module">
 import { createService } from 'petal-map-service/createService'
 import { startNavi, stopNavi, toggleSimulate } from 'petal-map-service/navigation'
-import { buildRoute, haversine } from 'petal-map-service/utils'
+import { loadHWMapSdk, createMap } from 'petal-map-service/hwmap'
+import { Overlays } from 'petal-map-service/overlays'
+import { buildRoute } from 'petal-map-service/utils'
+document.getElementById('code').textContent = "import { createService } from 'petal-map-service/createService'\nimport { startNavi, stopNavi, toggleSimulate } from 'petal-map-service/navigation'\nimport { buildRoute } from 'petal-map-service/utils'"
+
 const raw = { paths: [{ steps: [
-  { action: 'straight', instruction: '', roadName: 'A', distance: 500, duration: 60, polyline: [{ lat: 31.82, lng: 117.22 }, { lat: 31.825, lng: 117.22 }] },
-  { action: 'turn-right', instruction: '', roadName: 'B', distance: 500, duration: 60, polyline: [{ lat: 31.825, lng: 117.22 }, { lat: 31.825, lng: 117.227 }] }
+  { action: 'straight', instruction: '', roadName: 'A', distance: 800, duration: 70, polyline: [{ lat: 31.82, lng: 117.22 }, { lat: 31.827, lng: 117.22 }] },
+  { action: 'turn-right', instruction: '', roadName: 'B', distance: 700, duration: 60, polyline: [{ lat: 31.827, lng: 117.22 }, { lat: 31.827, lng: 117.228 }] }
 ] }] }
-const state = { phase: 'plan', mode: 'driving', routes: [], selectedRoute: 0, destination: { lat: 31.825, lng: 117.227 }, location: null, manualOrigin: { lat: 31.82, lng: 117.22 }, settings: { snapOn: true, filterOn: false, speedLimit: 120, offRouteThreshold: 50, signalThreshold: 50, vibrate: false }, navi: { follow: true, voice: false, simulate: false, simOffset: false, speed: 0, heading: 0, offRoute: false, approachLevel: 0, remainingDistance: 0, remainingDuration: 0, eta: '', stepIndex: 0, maneuverDistance: 0, maneuverAction: 'STRAIGHT', maneuverInstruction: '', speeding: false, rerouting: false, rerouteError: '' }, signal: {}, parking: {}, wakeLock: { supported: false, on: false, active: false }, search: {}, toasts: [] }
+const state = { phase: 'plan', mode: 'driving', routes: [], selectedRoute: 0, destination: { lat: 31.827, lng: 117.228 }, manualOrigin: { lat: 31.82, lng: 117.22 }, location: null, originName: '', destinationName: '', planning: false, planError: '', settings: { snapOn: true, filterOn: false, speedLimit: 120, offRouteThreshold: 50, signalThreshold: 50, vibrate: false, mapSource: 'raster', gcj02: true, autoCoord: true }, navi: { follow: true, voice: false, simulate: false, simOffset: false, speed: 0, heading: 0, offRoute: false, approachLevel: 0, remainingDistance: 0, remainingDuration: 0, eta: '', stepIndex: 0, maneuverDistance: 0, maneuverAction: 'STRAIGHT', maneuverInstruction: '', speeding: false, rerouting: false, rerouteError: '' }, signal: {}, parking: {}, wakeLock: { supported: false, on: false, active: false }, search: {}, toasts: [] }
 const svc = createService({ state })
 state.routes = [buildRoute(raw, 0)]
-document.getElementById('start').onclick = () => startNavi(svc)
-document.getElementById('sim').onclick = () => toggleSimulate(svc)
-document.getElementById('stop').onclick = () => stopNavi(svc)
-setInterval(() => { document.getElementById('out').textContent = JSON.stringify({ phase: state.phase, remaining: Math.round(state.navi.remainingDistance), heading: Math.round(state.navi.heading), step: state.navi.stepIndex, sim: state.navi.simulate }) }, 500)
-window.__ready = true
+if (window.__keyMissing) { window.__showKeyBanner(); window.__ready = true } else {
+  await loadHWMapSdk({ apiKey: window.__HW_MAP_KEY__ })
+  svc.ctx.map = createMap(document.getElementById('map'), { lat: 31.8235, lng: 117.224 }, 'raster')
+  svc.ctx.overlays = new Overlays(svc.ctx.map)
+  document.getElementById('start').onclick = () => { startNavi(svc); window.__feature = true }
+  document.getElementById('sim').onclick = () => toggleSimulate(svc)
+  document.getElementById('stop').onclick = () => stopNavi(svc)
+  setInterval(() => { document.getElementById('out').textContent = JSON.stringify({ phase: state.phase, remaining: Math.round(state.navi.remainingDistance), heading: Math.round(state.navi.heading), sim: state.navi.simulate }) }, 500)
+  window.__ready = true
+}
 </script></body></html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>createService（多实例/事件）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js"}}</script>
+</head><body>
+<h3>createService（多实例/事件）</h3>
+<p style="color:#888">纯逻辑示例，无需地图/SDK。</p>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<button id="iso">隔离验证</button> <button id="ev">事件验证</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+document.getElementById('code').textContent = "import { createService } from 'petal-map-service/createService'"
+
+const a = createService({ state: { navi: { speed: 1 } } })
+const b = createService({ state: { navi: { speed: 2 } } })
+const out = document.getElementById('out')
+document.getElementById('iso').onclick = () => { a.ctx.simProgress = 99; out.textContent = JSON.stringify({ a: a.ctx.simProgress, b: b.ctx.simProgress, speeds: [a.state.navi.speed, b.state.navi.speed] }) }
+document.getElementById('ev').onclick = () => { a.on('notify', (p) => { out.textContent = 'event notify ' + p.key }); a.emit('notify', { key: 'demo' }) }
+window.__ready = true
+</script></body></html>

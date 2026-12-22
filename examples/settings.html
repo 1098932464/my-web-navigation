@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>settings（设置开关）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:300px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js","petal-map-service/settings":"../packages/service/src/domain/settings.js"}}</script>
+</head><body>
+<h3>settings（设置开关）</h3>
+<p style="color:#888">纯逻辑示例，无需地图/SDK。</p>
+<pre id="code"></pre>
+<div id="app"></div>
+
+<button id="voice">语音</button> <button id="snap">吸附</button> <button id="limit">限速60</button> <button id="vib">震动</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+import { toggleVoice, toggleSnap, setSpeedLimit, toggleVibrate } from 'petal-map-service/settings'
+document.getElementById('code').textContent = "import { createService } from 'petal-map-service/createService'\nimport { toggleVoice, toggleSnap, setSpeedLimit, toggleVibrate } from 'petal-map-service/settings'"
+
+const state = { navi: { voice: true }, settings: { snapOn: true, speedLimit: 120, vibrate: true, filterOn: true, kalmanSigma: 0.5, gcj02: true, autoCoord: true, offRouteThreshold: 50, signalThreshold: 50 }, wakeLock: { on: true, supported: false, active: false }, toasts: [] }
+const svc = createService({ state })
+svc.on('notify', (p) => { document.getElementById('out').textContent = 'notify: ' + p.key })
+document.getElementById('voice').onclick = () => toggleVoice(svc)
+document.getElementById('snap').onclick = () => toggleSnap(svc)
+document.getElementById('limit').onclick = () => setSpeedLimit(svc, 60)
+document.getElementById('vib').onclick = () => toggleVibrate(svc)
+window.__ready = true
+</script></body></html>

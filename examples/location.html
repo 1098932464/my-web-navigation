@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>location（地图定位/吸附点）</title>
+<style>body{font:14px/1.6 sans-serif;margin:16px}pre{background:#f5f6f8;padding:8px;overflow:auto}#map{height:340px;border:1px solid #ccc}</style>
+<script src="../packages/web/public/key.js"></script>
+<script src="./key-banner.js"></script>
+<script type="importmap">{"imports":{"petal-map-service/createService":"../packages/service/src/createService.js","petal-map-service/location":"../packages/service/src/domain/location.js","petal-map-service/hwmap":"../packages/service/src/services/hwmap.js","petal-map-service/overlays":"../packages/service/src/services/overlays.js"}}</script>
+
+</head><body>
+<h3>location（地图定位/吸附点）</h3>
+<pre id="code"></pre>
+<div id="map"></div>
+
+<button id="once">单次定位</button> <button id="watch">watch</button> <button id="stop">停止</button>
+<pre id="out"></pre>
+<script type="module">
+import { createService } from 'petal-map-service/createService'
+import { refreshLocation, startWatch, stopWatch } from 'petal-map-service/location'
+import { loadHWMapSdk, createMap } from 'petal-map-service/hwmap'
+import { Overlays } from 'petal-map-service/overlays'
+document.getElementById('code').textContent = "import { createService } from 'petal-map-service/createService'\nimport { refreshLocation, startWatch, stopWatch } from 'petal-map-service/location'"
+
+const state = { geoSupported: 'geolocation' in navigator, locating: false, location: null, locationError: '', watching: false, phase: 'plan', settings: { filterOn: true, snapOn: true, mapSource: 'raster', gcj02: true, autoCoord: true }, navi: { heading: 0, simulate: false }, signal: { accuracy: null, error: '', errorCode: 0 }, toasts: [] }
+const svc = createService({ state })
+svc.on('notify', (p) => { document.getElementById('out').textContent = 'notify: ' + (p.key || p.message) })
+if (window.__keyMissing) { window.__showKeyBanner(); window.__ready = true } else {
+  await loadHWMapSdk({ apiKey: window.__HW_MAP_KEY__ })
+  svc.ctx.map = createMap(document.getElementById('map'), { lat: 31.8206, lng: 117.2272 }, 'raster')
+  svc.ctx.overlays = new Overlays(svc.ctx.map)
+  document.getElementById('once').onclick = () => refreshLocation(svc, true).then(() => { window.__feature = true })
+  document.getElementById('watch').onclick = () => { startWatch(svc); window.__feature = true }
+  document.getElementById('stop').onclick = () => stopWatch(svc)
+  window.__ready = true
+}
+</script></body></html>
